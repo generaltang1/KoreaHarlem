@@ -3,21 +3,17 @@
 import { Suspense, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { CommerceAtmosphere } from "@/components/mypage/CommerceAtmosphere";
 import { mp } from "@/lib/mypageTheme";
 
 export default function CheckoutFailPage() {
   return (
     <>
-      <Header />
       <CommerceAtmosphere className="flex min-h-[70vh] items-center justify-center px-4 py-20">
         <Suspense fallback={null}>
           <FailClient />
         </Suspense>
       </CommerceAtmosphere>
-      <Footer />
     </>
   );
 }

@@ -173,7 +173,13 @@ export function ProductForm({ mode, productId }: ProductFormProps) {
       setError("");
 
       const [{ data, error: fetchError }, { data: addonRows }] = await Promise.all([
-        supabase.from("products").select("*, product_images(*)").eq("id", productId).single(),
+        supabase
+          .from("products")
+          .select(
+            "id, title, title_en, description, price_krw, compare_at_price_krw, sizes, size_guide, shipping_fee_krw, free_shipping_threshold_krw, overseas_shipping, is_published, is_sale, show_stock, category, subcategory, event_starts_at, event_ends_at, venue, venue_address, venue_lat, venue_lng, minors_allowed, featured_on_home, lineup, ticket_packages, product_images(id, url, sort_order)",
+          )
+          .eq("id", productId)
+          .single(),
         supabase.from("product_addons").select("addon_product_id").eq("product_id", productId),
       ]);
 

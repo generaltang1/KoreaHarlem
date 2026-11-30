@@ -212,22 +212,39 @@ export function TipReportModal({ onClose }: TipReportModalProps) {
       const uploadSlots = initJson.uploads ?? [];
 
       if (uploadSlots.length > 0) {
+        const { resizeImageFile } = await import("@/lib/resizeImageFile");
+        const { mapPool } = await import("@/lib/uploadPool");
         const supabase = createClient();
         const pasteById = new Map(pasteEntries.map((p) => [p.id, p.file]));
         const attachmentFiles = attachments.map((a) => a.file);
         let attachmentIdx = 0;
-
-        for (const slot of uploadSlots) {
-          const file = slot.pasteId
+        type TipSlot = {
+          path: string;
+          token: string;
+          mimeType: string;
+          kind: string;
+          pasteId?: string;
+        };
+        const preparedSlots = (uploadSlots as TipSlot[]).map((slot) => {
+          const raw = slot.pasteId
             ? pasteById.get(slot.pasteId)
             : attachmentFiles[attachmentIdx++];
-          if (!file) throw new Error("첨부 파일을 찾을 수 없습니다.");
+          return { slot, raw };
+        });
 
+        await mapPool(preparedSlots, 3, async ({ slot, raw }) => {
+          if (!raw) throw new Error("첨부 파일을 찾을 수 없습니다.");
+          const file =
+            slot.kind === "image" || raw.type.startsWith("image/")
+              ? await resizeImageFile(raw, { maxEdge: 1600 })
+              : raw;
           const { error: upErr } = await supabase.storage
             .from("tips")
-            .uploadToSignedUrl(slot.path, slot.token, file, { contentType: slot.mimeType });
+            .uploadToSignedUrl(slot.path, slot.token, file, {
+              contentType: file.type || slot.mimeType,
+            });
           if (upErr) throw new Error(`파일 업로드 실패: ${upErr.message}`);
-        }
+        });
 
         const completeRes = await fetch(`/api/tips/${tipId}/complete`, {
           method: "POST",

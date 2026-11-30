@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { resizeImageFile } from "@/lib/resizeImageFile";
 
 export const MAX_PRODUCT_IMAGES = 5;
 
@@ -8,9 +9,13 @@ export async function uploadProductImage(
   file: File,
   sortOrder: number,
 ): Promise<void> {
-  const ext = file.name.split(".").pop() ?? "jpg";
+  const prepared = await resizeImageFile(file, { maxEdge: 1600 });
+  const ext = prepared.name.split(".").pop() ?? "jpg";
   const path = `products/${productId}/${Date.now()}-${sortOrder}.${ext}`;
-  const { error: uploadError } = await supabase.storage.from("images").upload(path, file);
+  const { error: uploadError } = await supabase.storage.from("images").upload(path, prepared, {
+    contentType: prepared.type || "image/jpeg",
+    cacheControl: "31536000",
+  });
   if (uploadError) throw uploadError;
 
   const { data: urlData } = supabase.storage.from("images").getPublicUrl(path);
@@ -28,10 +33,13 @@ export async function uploadLineupImage(
   productKey: string,
   file: File,
 ): Promise<string> {
-  const ext = file.name.split(".").pop() ?? "jpg";
+  const prepared = await resizeImageFile(file, { maxEdge: 800 });
+  const ext = prepared.name.split(".").pop() ?? "jpg";
   const path = `products/${productKey}/lineup/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
-  const { error: uploadError } = await supabase.storage.from("images").upload(path, file, {
+  const { error: uploadError } = await supabase.storage.from("images").upload(path, prepared, {
     upsert: false,
+    contentType: prepared.type || "image/jpeg",
+    cacheControl: "31536000",
   });
   if (uploadError) throw uploadError;
   const { data: urlData } = supabase.storage.from("images").getPublicUrl(path);

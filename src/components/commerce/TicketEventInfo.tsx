@@ -1,6 +1,8 @@
 "use client";
+import { SmartImage } from "@/components/ui/SmartImage";
 
-import { NaverMap } from "@/components/maps/NaverMap";
+import { LazyNaverMap as NaverMap } from "@/components/maps/LazyNaverMap";
+import { formatSeoulDateTimeRange } from "@/lib/formatSeoulDateTime";
 import { parseTicketLineup, type TicketLineupItem } from "@/lib/ticketMeta";
 
 type TicketEventInfoProps = {
@@ -17,32 +19,16 @@ type TicketEventInfoProps = {
   showMap?: boolean;
 };
 
-function formatEventRange(start?: string | null, end?: string | null) {
-  if (!start && !end) return null;
-  const fmt = (iso: string) => {
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return iso;
-    return d.toLocaleString("ko-KR", {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
-  if (start && end) return `${fmt(start)} — ${fmt(end)}`;
-  return fmt((start || end)!);
-}
-
 function LineupRow({ row }: { row: TicketLineupItem }) {
   const hasArtist = Boolean(row.artist_name?.trim());
   return (
     <div className="flex items-center gap-3 rounded border border-neutral-800/60 bg-neutral-900/60 px-2.5 py-2 font-mono text-xs transition-colors hover:border-neutral-600">
       {hasArtist && row.image_url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <SmartImage
           src={row.image_url}
           alt=""
+          width={40}
+          height={40}
           className="h-10 w-10 shrink-0 rounded object-cover"
         />
       ) : hasArtist ? (
@@ -81,7 +67,7 @@ export function TicketEventInfo({
   showMap = true,
 }: TicketEventInfoProps) {
   const rows: TicketLineupItem[] = parseTicketLineup(lineup);
-  const when = formatEventRange(eventStartsAt, eventEndsAt);
+  const when = formatSeoulDateTimeRange(eventStartsAt, eventEndsAt);
   const hasCoords =
     typeof venueLat === "number" &&
     typeof venueLng === "number" &&

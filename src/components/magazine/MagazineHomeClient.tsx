@@ -1,4 +1,5 @@
 "use client";
+import { SmartImage } from "@/components/ui/SmartImage";
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -40,10 +41,13 @@ export function MagazineHomeClient({
         >
           {cover.cover_url ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <SmartImage
               src={cover.cover_url}
               alt=""
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+              fill
+              sizes="100vw"
+              className="object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+              priority
             />
           ) : (
             <div className="absolute inset-0 bg-[#151515]" />
@@ -105,11 +109,7 @@ export function MagazineHomeClient({
             <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#151515]">
               {featured.cover_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={featured.cover_url}
-                  alt=""
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                />
+                <SmartImage src={featured.cover_url} alt="" fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
               ) : null}
             </div>
             <div className="space-y-3 p-5">

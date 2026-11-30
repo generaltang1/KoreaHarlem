@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   formatMagDate,
@@ -16,11 +17,7 @@ export function MagazineCard({ post }: { post: MagazineListItem }) {
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#151515]">
         {post.cover_url ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={post.cover_url}
-            alt=""
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-          />
+          <Image src={post.cover_url} alt="" fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
         ) : (
           <div className="flex h-full items-center justify-center px-4 text-center text-[11px] text-[#6e6b65]">
             이미지 자리 · 사용 허가 확인

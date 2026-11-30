@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { GenreSearchSelect } from "@/components/admin/GenreSearchSelect";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { writeAdminAudit } from "@/lib/adminAudit";
+import { resizeImageFile } from "@/lib/resizeImageFile";
 import { createClient } from "@/lib/supabase/client";
 
 interface EditArtistPageProps {
@@ -111,11 +112,12 @@ export default function EditArtistPage({ artistId }: EditArtistPageProps) {
       };
 
       if (imageFile) {
-        const ext = imageFile.name.split(".").pop();
+        const prepared = await resizeImageFile(imageFile, { maxEdge: 1200 });
+        const ext = prepared.name.split(".").pop();
         const path = `artists/${Date.now()}.${ext}`;
         const { error: uploadError } = await supabase.storage
           .from("images")
-          .upload(path, imageFile);
+          .upload(path, prepared, { contentType: prepared.type || "image/jpeg" });
         if (uploadError) throw uploadError;
         const { data: urlData } = supabase.storage.from("images").getPublicUrl(path);
         update.image_url = urlData.publicUrl;

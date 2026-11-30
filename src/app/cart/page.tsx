@@ -3,8 +3,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useMemo } from "react";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { CommerceAtmosphere } from "@/components/mypage/CommerceAtmosphere";
 import {
   isPhysicalGoodsCartLine,
@@ -138,7 +136,6 @@ export default function CartPage() {
 
   return (
     <>
-      <Header />
       <CommerceAtmosphere className="px-4 py-12 sm:px-8">
         <div className="mx-auto max-w-3xl">
           <h1 className="flex items-baseline gap-2 text-[28px] font-bold tracking-tight text-[#f4f1ea]">
@@ -214,7 +211,6 @@ export default function CartPage() {
           )}
         </div>
       </CommerceAtmosphere>
-      <Footer />
     </>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { resizeImageFile } from "@/lib/resizeImageFile";
 import { createClient } from "@/lib/supabase/client";
 
 export default function NewEventPage() {
@@ -31,9 +32,12 @@ export default function NewEventPage() {
     try {
       let image_url: string | null = null;
       if (imageFile) {
-        const ext = imageFile.name.split(".").pop();
+        const prepared = await resizeImageFile(imageFile, { maxEdge: 1600 });
+        const ext = prepared.name.split(".").pop();
         const path = `events/${Date.now()}.${ext}`;
-        const { error: uploadErr } = await supabase.storage.from("images").upload(path, imageFile);
+        const { error: uploadErr } = await supabase.storage.from("images").upload(path, prepared, {
+          contentType: prepared.type || "image/jpeg",
+        });
         if (uploadErr) throw uploadErr;
         const { data: urlData } = supabase.storage.from("images").getPublicUrl(path);
         image_url = urlData.publicUrl;

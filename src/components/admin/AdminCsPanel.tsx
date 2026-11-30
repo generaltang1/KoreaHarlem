@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { SmartImage } from "@/components/ui/SmartImage";
 import {
   csRequestStatusLabel,
   csRequestTypeLabel,
@@ -133,14 +134,15 @@ export function AdminCsPanel({ orderId, requests }: AdminCsPanelProps) {
                         href={att.file_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="block h-20 w-20 overflow-hidden border border-border"
+                        className="relative block h-20 w-20 overflow-hidden border border-border"
                         title={att.file_name ?? "첨부"}
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
+                        <SmartImage
                           src={att.file_url}
                           alt={att.file_name ?? "증빙"}
-                          className="h-full w-full object-cover"
+                          fill
+                          sizes="80px"
+                          className="object-cover"
                         />
                       </a>
                     ))}

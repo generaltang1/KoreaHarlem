@@ -3,8 +3,6 @@
 import { FormEvent, Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { CommerceAtmosphere } from "@/components/mypage/CommerceAtmosphere";
 import { createClient } from "@/lib/supabase/client";
 import { signInWithGoogle, signInWithKakao } from "@/lib/auth/oauth";
@@ -159,13 +157,11 @@ function CheckoutAuthInner() {
 export default function CheckoutAuthPage() {
   return (
     <>
-      <Header />
       <CommerceAtmosphere className="flex min-h-[70vh] items-center justify-center px-4 py-16">
         <Suspense fallback={<p className={`text-sm ${mp.muted}`}>불러오는 중...</p>}>
           <CheckoutAuthInner />
         </Suspense>
       </CommerceAtmosphere>
-      <Footer />
     </>
   );
 }

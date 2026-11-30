@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import type { DbAlbum } from "@/lib/albums";
 import { getRange } from "@/lib/pagination";
 
@@ -11,10 +12,10 @@ export interface DbArtist {
 }
 
 export async function getArtistById(id: string): Promise<DbArtist | null> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("artists")
-    .select("*")
+    .select("id, name, bio, image_url, created_at, name_en, genre, activity_type")
     .eq("id", id)
     .maybeSingle();
 

@@ -83,12 +83,14 @@ export function MagazineEditorClient({
     setUploading(true);
     setError("");
     try {
+      const { resizeImageFile } = await import("@/lib/resizeImageFile");
+      const prepared = await resizeImageFile(file, { maxEdge: 1800 });
       const supabase = createClient();
-      const ext = file.name.split(".").pop() || "jpg";
+      const ext = prepared.name.split(".").pop() || "jpg";
       const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
       const { error: upErr } = await supabase.storage
         .from("magazine")
-        .upload(path, file, { upsert: false });
+        .upload(path, prepared, { upsert: false, contentType: prepared.type || "image/jpeg" });
       if (upErr) throw new Error(upErr.message);
       const { data } = supabase.storage.from("magazine").getPublicUrl(path);
       return data.publicUrl;
@@ -265,8 +267,10 @@ export function MagazineEditorClient({
             <div>
               <p className="mb-2 text-[11px] font-medium text-[#a8a49b]">커버 이미지</p>
               {coverUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={coverUrl} alt="" className="mb-2 aspect-[16/10] w-full rounded-[8px] object-cover" />
+                <div className="relative mb-2 aspect-[16/10] w-full overflow-hidden rounded-[8px]">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- 관리자 미리보기 URL/blob 혼용 */}
+                  <img src={coverUrl} alt="" className="h-full w-full object-cover" />
+                </div>
               ) : null}
               <button
                 type="button"

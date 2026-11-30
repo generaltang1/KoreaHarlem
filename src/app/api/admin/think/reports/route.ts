@@ -11,7 +11,9 @@ export async function GET() {
 
   const { data, error } = await admin
     .from("think_post_reports")
-    .select("*, think_posts(id, title, is_hidden, author_nickname)")
+    .select(
+      "id, post_id, reporter_user_id, reason, status, created_at, think_posts(id, title, is_hidden, author_nickname)",
+    )
     .order("created_at", { ascending: false })
     .limit(100);
 

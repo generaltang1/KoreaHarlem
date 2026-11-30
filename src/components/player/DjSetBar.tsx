@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useDjSet } from "@/context/DjSetContext";
+import { useDjSet, useDjSetProgress } from "@/context/DjSetContext";
 import { youtubeEmbedSrc } from "@/lib/djSet";
 import { useSupportsAppVolume } from "@/hooks/useSupportsAppVolume";
 
@@ -74,8 +74,6 @@ export function DjSetBar() {
     current,
     index,
     isPlaying,
-    currentTime,
-    duration,
     volume,
     ready,
     toggle,
@@ -87,6 +85,7 @@ export function DjSetBar() {
     enterLive,
     exitLive,
   } = useDjSet();
+  const { currentTime, duration } = useDjSetProgress();
   const supportsVolume = useSupportsAppVolume();
   const [playlistOpen, setPlaylistOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -133,9 +132,6 @@ export function DjSetBar() {
 
       {/* Desktop bar */}
       <div className="mx-auto hidden h-11 max-w-[1720px] items-center gap-3.5 px-6 sm:flex">
-        <span className="flex h-7 w-[40px] shrink-0 items-center justify-center rounded-[6px] bg-[#FBC201] font-black text-[13px] text-[#0a0a0a]">
-          KH
-        </span>
         <span className="flex items-center gap-2.5 font-mono text-[10px] uppercase tracking-[1.5px] text-[#F4F1EA]">
           {liveMode ? "LIVE" : "ON AIR"}
           <LiveIcon className="h-3 w-4 text-[#F4F1EA]" />
@@ -241,9 +237,6 @@ export function DjSetBar() {
 
       {/* Mobile bar */}
       <div className="flex h-10 items-center gap-2.5 px-3 sm:hidden">
-        <span className="flex h-6 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[#FBC201] text-[11px] font-black text-[#0a0a0a]">
-          KH
-        </span>
         <button
           type="button"
           onClick={() => {

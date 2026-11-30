@@ -5,8 +5,10 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import type { DjSetLiveSettings, DjSetTrack } from "@/lib/djSet";
 import { extractYoutubeVideoId } from "@/lib/djSet";
@@ -18,8 +20,6 @@ type DjSetContextValue = {
   current: DjSetTrack | null;
   index: number;
   isPlaying: boolean;
-  currentTime: number;
-  duration: number;
   volume: number;
   ready: boolean;
   liveEnabled: boolean;
@@ -38,7 +38,36 @@ type DjSetContextValue = {
   toggleLivePlay: () => void;
 };
 
+type ProgressSnapshot = { currentTime: number; duration: number };
+
 const DjSetContext = createContext<DjSetContextValue | null>(null);
+
+/** timeupdate는 여기만 갱신 — 전역 Provider 리렌더를 막음 */
+const progressStore = {
+  snap: { currentTime: 0, duration: 0 } as ProgressSnapshot,
+  listeners: new Set<() => void>(),
+  set(partial: Partial<ProgressSnapshot>) {
+    this.snap = { ...this.snap, ...partial };
+    this.listeners.forEach((l) => l());
+  },
+  subscribe(listener: () => void) {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  },
+  get() {
+    return this.snap;
+  },
+};
+
+export function useDjSetProgress() {
+  return useSyncExternalStore(
+    (onStoreChange) => progressStore.subscribe(onStoreChange),
+    () => progressStore.get(),
+    () => progressStore.get(),
+  );
+}
 
 export function DjSetProvider({ children }: { children: React.ReactNode }) {
   const { pause: pauseMusic } = usePlayer();
@@ -50,8 +79,6 @@ export function DjSetProvider({ children }: { children: React.ReactNode }) {
   const [tracks, setTracks] = useState<DjSetTrack[]>([]);
   const [index, setIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
   const [volume, setVolumeState] = useState(0.8);
   const [ready, setReady] = useState(false);
   const [liveEnabled, setLiveEnabled] = useState(false);
@@ -63,7 +90,18 @@ export function DjSetProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
+    const path = typeof window !== "undefined" ? window.location.pathname : "";
+    if (
+      path.startsWith("/admin") ||
+      path.startsWith("/checkout") ||
+      path.startsWith("/login") ||
+      path.startsWith("/signup")
+    ) {
+      setReady(true);
+      return;
+    }
+
+    const load = async () => {
       try {
         const [tracksRes, settingsRes] = await Promise.all([
           fetch("/api/dj-set/tracks"),
@@ -87,9 +125,21 @@ export function DjSetProvider({ children }: { children: React.ReactNode }) {
       } catch {
         if (!cancelled) setReady(true);
       }
-    })();
+    };
+
+    const ric = window.requestIdleCallback?.bind(window);
+    let idleId: number | undefined;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    if (ric) {
+      idleId = ric(() => void load(), { timeout: 2500 });
+    } else {
+      timeoutId = setTimeout(() => void load(), 400);
+    }
+
     return () => {
       cancelled = true;
+      if (idleId != null && window.cancelIdleCallback) window.cancelIdleCallback(idleId);
+      if (timeoutId) clearTimeout(timeoutId);
     };
   }, []);
 
@@ -117,7 +167,7 @@ export function DjSetProvider({ children }: { children: React.ReactNode }) {
       const track = list[i];
       setIndex(i);
       indexRef.current = i;
-      setCurrentTime(0);
+      progressStore.set({ currentTime: 0 });
       const audio = audioRef.current;
       if (!audio || !track) return;
       if (audio.src !== track.audio_url) {
@@ -138,7 +188,6 @@ export function DjSetProvider({ children }: { children: React.ReactNode }) {
     [pauseMusic],
   );
 
-  /** 사이트 첫 진입 시 첫 공개 트랙 자동 재생. 브라우저가 막으면 첫 제스처에서 한 번 더 시도 */
   useEffect(() => {
     if (!ready || didAutoplayRef.current || liveMode) return;
     if (tracks.length === 0) return;
@@ -183,8 +232,15 @@ export function DjSetProvider({ children }: { children: React.ReactNode }) {
     const audio = audioRef.current;
     if (!audio) return;
 
-    const onTime = () => setCurrentTime(audio.currentTime || 0);
-    const onMeta = () => setDuration(audio.duration || 0);
+    let raf = 0;
+    const onTime = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        progressStore.set({ currentTime: audio.currentTime || 0 });
+      });
+    };
+    const onMeta = () => progressStore.set({ duration: audio.duration || 0 });
     const onEnded = () => {
       const next = indexRef.current + 1;
       if (tracksRef.current.length === 0) return;
@@ -195,6 +251,7 @@ export function DjSetProvider({ children }: { children: React.ReactNode }) {
     audio.addEventListener("loadedmetadata", onMeta);
     audio.addEventListener("ended", onEnded);
     return () => {
+      if (raf) cancelAnimationFrame(raf);
       audio.removeEventListener("timeupdate", onTime);
       audio.removeEventListener("loadedmetadata", onMeta);
       audio.removeEventListener("ended", onEnded);
@@ -286,30 +343,52 @@ export function DjSetProvider({ children }: { children: React.ReactNode }) {
 
   const current = tracks[index] ?? null;
 
-  const value: DjSetContextValue = {
-    tracks,
-    current,
-    index,
-    isPlaying: liveMode ? livePlaying : isPlaying,
-    currentTime,
-    duration,
-    volume,
-    ready,
-    liveEnabled,
-    liveUrl,
-    liveVideoId,
-    liveMode,
-    livePlaying,
-    toggle,
-    play,
-    pause,
-    playNext,
-    playAt,
-    setVolume,
-    enterLive,
-    exitLive,
-    toggleLivePlay,
-  };
+  const value = useMemo<DjSetContextValue>(
+    () => ({
+      tracks,
+      current,
+      index,
+      isPlaying: liveMode ? livePlaying : isPlaying,
+      volume,
+      ready,
+      liveEnabled,
+      liveUrl,
+      liveVideoId,
+      liveMode,
+      livePlaying,
+      toggle,
+      play,
+      pause,
+      playNext,
+      playAt,
+      setVolume,
+      enterLive,
+      exitLive,
+      toggleLivePlay,
+    }),
+    [
+      tracks,
+      current,
+      index,
+      liveMode,
+      livePlaying,
+      isPlaying,
+      volume,
+      ready,
+      liveEnabled,
+      liveUrl,
+      liveVideoId,
+      toggle,
+      play,
+      pause,
+      playNext,
+      playAt,
+      setVolume,
+      enterLive,
+      exitLive,
+      toggleLivePlay,
+    ],
+  );
 
   return (
     <DjSetContext.Provider value={value}>

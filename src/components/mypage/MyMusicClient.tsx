@@ -1,4 +1,5 @@
 "use client";
+import { SmartImage } from "@/components/ui/SmartImage";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -74,7 +75,7 @@ export function MyMusicClient({ albums }: { albums: OwnedAlbumRow[] }) {
                 >
                   {album.cover ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={album.cover} alt="" className="h-full w-full object-cover" />
+                    <SmartImage src={album.cover} alt="" fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
                   ) : null}
                 </Link>
 

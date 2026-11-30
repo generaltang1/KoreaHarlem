@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { CommerceAtmosphere } from "@/components/mypage/CommerceAtmosphere";
 import { UsageGuideContent } from "@/components/guide/UsageGuideContent";
 import { mp } from "@/lib/mypageTheme";
@@ -8,7 +6,6 @@ import { mp } from "@/lib/mypageTheme";
 export default function GuidePage() {
   return (
     <>
-      <Header />
       <CommerceAtmosphere className="px-4 py-16 sm:px-8">
         <div className="mx-auto max-w-3xl">
           <h1 className="text-[28px] font-bold tracking-tight text-[#f4f1ea]">이용안내</h1>
@@ -25,7 +22,6 @@ export default function GuidePage() {
           </Link>
         </div>
       </CommerceAtmosphere>
-      <Footer />
     </>
   );
 }

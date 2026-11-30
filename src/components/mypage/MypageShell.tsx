@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { CommerceAtmosphere } from "@/components/mypage/CommerceAtmosphere";
 import { createClient } from "@/lib/supabase/client";
 import { mp } from "@/lib/mypageTheme";
@@ -53,9 +51,7 @@ export function MypageShell({
   };
 
   return (
-    <>
-      <Header />
-      <CommerceAtmosphere className="px-4 py-10 sm:px-8">
+    <CommerceAtmosphere className="px-4 py-10 sm:px-8">
         <div className={`mx-auto flex flex-col gap-8 ${isMusic ? "max-w-[1168px]" : "max-w-6xl"}`}>
           {isMusic ? (
             <nav
@@ -144,8 +140,6 @@ export function MypageShell({
             </div>
           </div>
         </div>
-      </CommerceAtmosphere>
-      <Footer />
-    </>
+    </CommerceAtmosphere>
   );
 }

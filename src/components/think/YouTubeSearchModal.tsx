@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SmartImage } from "@/components/ui/SmartImage";
 import type { ThinkYoutubeInput } from "@/lib/think";
 
 type YouTubeSearchModalProps = {
@@ -101,8 +102,13 @@ export function YouTubeSearchModal({ onClose, onSelect }: YouTubeSearchModalProp
                   }
                   className="flex w-full gap-3 p-3 text-left hover:bg-neutral-50"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={item.thumbnailUrl} alt="" className="h-14 w-24 shrink-0 object-cover" />
+                  <SmartImage
+                    src={item.thumbnailUrl}
+                    alt=""
+                    width={96}
+                    height={56}
+                    className="h-14 w-24 shrink-0 object-cover"
+                  />
                   <div className="min-w-0">
                     <p className="line-clamp-2 text-sm text-blue-700">{item.title}</p>
                     <p className="mt-1 truncate text-xs text-muted">{item.channelTitle}</p>

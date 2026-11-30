@@ -38,7 +38,10 @@ export async function GET(_request: Request, context: RouteContext) {
     );
   }
 
-  return NextResponse.json({ reviews: data ?? [] });
+  return NextResponse.json(
+    { reviews: data ?? [] },
+    { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=120" } },
+  );
 }
 
 export async function POST(request: Request, context: RouteContext) {

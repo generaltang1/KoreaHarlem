@@ -120,7 +120,8 @@ export async function searchArtistsPaged(
     initial?: string;
   },
 ): Promise<{ data: ArtistSearchRow[]; count: number }> {
-  const select = options.select ?? "*";
+  const select =
+    options.select ?? "id, name, name_en, genre, image_url, created_at, bio";
   const q = options.q?.trim() ?? "";
 
   let query = supabase

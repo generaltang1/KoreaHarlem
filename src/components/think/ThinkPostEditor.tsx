@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { SmartImage } from "@/components/ui/SmartImage";
 import { createClient } from "@/lib/supabase/client";
 import {
   THINK_FLAIRS,
@@ -229,19 +230,30 @@ export function ThinkPostEditor({
       const uploadSlots = initJson.uploads ?? [];
 
       if (uploadSlots.length > 0 && postId) {
+        const { resizeImageFile } = await import("@/lib/resizeImageFile");
+        const { mapPool } = await import("@/lib/uploadPool");
         const supabase = createClient();
         const pasteById = new Map(pasteEntries.map((p) => [p.id, p.file]));
         const videoFiles = videoAttachments.map((a) => a.file);
         let videoIdx = 0;
+        const preparedSlots = uploadSlots.map((slot) => {
+          const raw = slot.pasteId ? pasteById.get(slot.pasteId) : videoFiles[videoIdx++];
+          return { slot, raw };
+        });
 
-        for (const slot of uploadSlots) {
-          const file = slot.pasteId ? pasteById.get(slot.pasteId) : videoFiles[videoIdx++];
-          if (!file) throw new Error("첨부 파일을 찾을 수 없습니다.");
+        await mapPool(preparedSlots, 3, async ({ slot, raw }) => {
+          if (!raw) throw new Error("첨부 파일을 찾을 수 없습니다.");
+          const file =
+            slot.kind === "image" || raw.type.startsWith("image/")
+              ? await resizeImageFile(raw, { maxEdge: 1800 })
+              : raw;
           const { error: upErr } = await supabase.storage
             .from("think")
-            .uploadToSignedUrl(slot.path, slot.token, file, { contentType: slot.mimeType });
+            .uploadToSignedUrl(slot.path, slot.token, file, {
+              contentType: file.type || slot.mimeType,
+            });
           if (upErr) throw new Error(`파일 업로드 실패: ${upErr.message}`);
-        }
+        });
 
         const completeRes = await fetch(`/api/think/posts/${postId}/complete`, {
           method: "POST",
@@ -446,7 +458,13 @@ export function ThinkPostEditor({
               >
                 {v.thumbnailUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={v.thumbnailUrl} alt="" className="h-12 w-20 object-cover" />
+                  <SmartImage
+                    src={v.thumbnailUrl}
+                    alt=""
+                    width={80}
+                    height={48}
+                    className="h-12 w-20 object-cover"
+                  />
                 ) : null}
                 <span className="min-w-0 flex-1 truncate">{v.title}</span>
                 <button

@@ -1,7 +1,5 @@
 import { Suspense } from "react";
-import { createClient } from "@/lib/supabase/server";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
+import { createPublicClient } from "@/lib/supabase/public";
 import { CommerceAtmosphere } from "@/components/mypage/CommerceAtmosphere";
 import { SaleShopClient } from "@/components/commerce/SaleShopClient";
 import { searchSaleProductsPaged } from "@/lib/productSearch";
@@ -34,7 +32,7 @@ export default async function SalePage({ searchParams }: SalePageProps) {
   const { category, subcategory } = parseSaleCategoryFilter(categoryParam, subParam);
   const pageTitle = salePageTitle(categoryParam, subParam);
 
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data: products, count, error } = await searchSaleProductsPaged(supabase, {
     q,
     category,
@@ -46,7 +44,6 @@ export default async function SalePage({ searchParams }: SalePageProps) {
 
   return (
     <>
-      <Header />
       <CommerceAtmosphere className="px-4 py-10 pb-24 sm:px-6">
         <div className="mx-auto max-w-7xl">
           <Suspense fallback={null}>
@@ -65,7 +62,6 @@ export default async function SalePage({ searchParams }: SalePageProps) {
           </Suspense>
         </div>
       </CommerceAtmosphere>
-      <Footer />
     </>
   );
 }

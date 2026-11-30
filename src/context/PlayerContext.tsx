@@ -7,6 +7,8 @@ import {
   useState,
   useCallback,
   useEffect,
+  useMemo,
+  useSyncExternalStore,
 } from "react";
 import {
   cycleRepeatMode,
@@ -34,8 +36,6 @@ interface PlayerContextValue {
   queue: Track[];
   queueIndex: number;
   isPlaying: boolean;
-  currentTime: number;
-  duration: number;
   volume: number;
   isMuted: boolean;
   isShuffle: boolean;
@@ -58,7 +58,36 @@ interface PlayerContextValue {
   audioRef: React.RefObject<HTMLAudioElement | null>;
 }
 
+type ProgressSnapshot = { currentTime: number; duration: number };
+
 const PlayerContext = createContext<PlayerContextValue | null>(null);
+
+const progressStore = {
+  snap: { currentTime: 0, duration: 0 } as ProgressSnapshot,
+  listeners: new Set<() => void>(),
+  set(partial: Partial<ProgressSnapshot>) {
+    this.snap = { ...this.snap, ...partial };
+    this.listeners.forEach((l) => l());
+  },
+  subscribe(listener: () => void) {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  },
+  get() {
+    return this.snap;
+  },
+};
+
+/** timeupdate 전용 — MusicPlayer/진행바만 구독 */
+export function usePlayerProgress() {
+  return useSyncExternalStore(
+    (onStoreChange) => progressStore.subscribe(onStoreChange),
+    () => progressStore.get(),
+    () => progressStore.get(),
+  );
+}
 
 async function fetchRandomAlbumQueue(excludeAlbumId?: string): Promise<Track[]> {
   const params = new URLSearchParams();
@@ -82,8 +111,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const [queue, setQueue] = useState<Track[]>([]);
   const [queueIndex, setQueueIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
   const [volume, setVolumeState] = useState(0.7);
   const [isMuted, setIsMuted] = useState(false);
   const [isShuffle, setIsShuffle] = useState(false);
@@ -138,7 +165,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     setQueue(tracks);
     setQueueIndex(index);
     setCurrentTrack(track);
-    setCurrentTime(0);
+    progressStore.set({ currentTime: 0 });
     setIsPlaying(autoplay);
   }, []);
 
@@ -246,7 +273,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     if (mode === "one") {
       if (audioRef.current) {
         audioRef.current.currentTime = 0;
-        setCurrentTime(0);
+        progressStore.set({ currentTime: 0 });
         void audioRef.current.play();
       }
       return;
@@ -269,7 +296,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const playPrev = useCallback(() => {
     if (audioRef.current && audioRef.current.currentTime > 3) {
       audioRef.current.currentTime = 0;
-      setCurrentTime(0);
+      progressStore.set({ currentTime: 0 });
       return;
     }
 
@@ -278,7 +305,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       loadTrackAtIndex(queueRef.current, prevIndex);
     } else if (audioRef.current) {
       audioRef.current.currentTime = 0;
-      setCurrentTime(0);
+      progressStore.set({ currentTime: 0 });
     }
   }, [loadTrackAtIndex]);
 
@@ -301,7 +328,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const seek = useCallback((time: number) => {
     if (audioRef.current) {
       audioRef.current.currentTime = time;
-      setCurrentTime(time);
+      progressStore.set({ currentTime: time });
     }
   }, []);
 
@@ -316,8 +343,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     setQueue([]);
     setQueueIndex(0);
     setIsPlaying(false);
-    setCurrentTime(0);
-    setDuration(0);
+    progressStore.set({ currentTime: 0, duration: 0 });
   }, []);
 
   const hasNext =
@@ -327,42 +353,75 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     queue.length > 0;
   const hasPrev = queueIndex > 0;
 
+  const value = useMemo<PlayerContextValue>(
+    () => ({
+      currentTrack,
+      queue,
+      queueIndex,
+      isPlaying,
+      volume,
+      isMuted,
+      isShuffle,
+      repeatMode,
+      setTrack,
+      playQueue,
+      playNext,
+      playPrev,
+      hasNext,
+      hasPrev,
+      play,
+      pause,
+      toggle,
+      seek,
+      close,
+      setVolume,
+      toggleMute,
+      toggleShuffle,
+      cycleRepeat,
+      audioRef,
+    }),
+    [
+      currentTrack,
+      queue,
+      queueIndex,
+      isPlaying,
+      volume,
+      isMuted,
+      isShuffle,
+      repeatMode,
+      setTrack,
+      playQueue,
+      playNext,
+      playPrev,
+      hasNext,
+      hasPrev,
+      play,
+      pause,
+      toggle,
+      seek,
+      close,
+      setVolume,
+      toggleMute,
+      toggleShuffle,
+      cycleRepeat,
+    ],
+  );
+
+  const onTimeUpdate = useCallback(() => {
+    const t = audioRef.current?.currentTime ?? 0;
+    // rAF는 DjSet과 동일하게 과도한 구독자 갱신 완화
+    progressStore.set({ currentTime: t });
+  }, []);
+
   return (
-    <PlayerContext.Provider
-      value={{
-        currentTrack,
-        queue,
-        queueIndex,
-        isPlaying,
-        currentTime,
-        duration,
-        volume,
-        isMuted,
-        isShuffle,
-        repeatMode,
-        setTrack,
-        playQueue,
-        playNext,
-        playPrev,
-        hasNext,
-        hasPrev,
-        play,
-        pause,
-        toggle,
-        seek,
-        close,
-        setVolume,
-        toggleMute,
-        toggleShuffle,
-        cycleRepeat,
-        audioRef,
-      }}
-    >
+    <PlayerContext.Provider value={value}>
       {children}
       <audio
         ref={audioRef}
-        onTimeUpdate={() => setCurrentTime(audioRef.current?.currentTime ?? 0)}
-        onLoadedMetadata={() => setDuration(audioRef.current?.duration ?? 0)}
+        onTimeUpdate={onTimeUpdate}
+        onLoadedMetadata={() =>
+          progressStore.set({ duration: audioRef.current?.duration ?? 0 })
+        }
         onEnded={handleTrackEnded}
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}

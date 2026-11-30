@@ -1,7 +1,8 @@
 "use client";
+import { SmartImage } from "@/components/ui/SmartImage";
 
 import Link from "next/link";
-import { useDjSet } from "@/context/DjSetContext";
+import { useDjSet, useDjSetProgress } from "@/context/DjSetContext";
 import { MusicArchiveShell } from "@/components/music/MusicArchiveShell";
 
 export type DjArchiveTrack = {
@@ -32,11 +33,10 @@ export function DjSetArchiveClient({ tracks }: { tracks: DjArchiveTrack[] }) {
     isPlaying,
     pause,
     play,
-    currentTime,
-    duration,
     liveUrl,
     liveEnabled,
   } = useDjSet();
+  const { currentTime, duration } = useDjSetProgress();
 
   /** 상단 바 큐 기준 인덱스 (아카이브와 정렬이 다를 수 있어 id로 매칭) */
   const handlePlay = (index: number) => {
@@ -80,7 +80,7 @@ export function DjSetArchiveClient({ tracks }: { tracks: DjArchiveTrack[] }) {
             <div className="relative aspect-[3/2] w-full shrink-0 overflow-hidden bg-[#151515] md:h-[280px] md:w-[420px] md:aspect-auto">
               {featured.cover_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={featured.cover_url} alt="" className="h-full w-full object-cover" />
+                <SmartImage src={featured.cover_url} alt="" fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
               ) : (
                 <div
                   className={`${display} flex h-full items-center justify-center bg-[#fbc201] text-[56px] font-bold text-[#0a0a0a]`}

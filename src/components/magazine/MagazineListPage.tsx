@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { MagazineCard } from "@/components/magazine/MagazineCard";
 import { MagazineShell } from "@/components/magazine/MagazineShell";
 import { isCurrentUserAdmin } from "@/lib/auth/session";
@@ -20,7 +18,6 @@ export async function MagazineListPage({ category }: { category: MagazineCategor
 
   return (
     <>
-      <Header />
       <MagazineShell>
         <div className="mx-auto max-w-[1280px] px-4 pb-24 pt-10 sm:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -91,7 +88,6 @@ export async function MagazineListPage({ category }: { category: MagazineCategor
           )}
         </div>
       </MagazineShell>
-      <Footer />
     </>
   );
 }

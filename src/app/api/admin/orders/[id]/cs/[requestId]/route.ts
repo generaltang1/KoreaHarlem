@@ -34,7 +34,9 @@ export async function POST(request: Request, context: RouteContext) {
 
   const { data: csReq } = await admin
     .from("order_cs_requests")
-    .select("*")
+    .select(
+      "id, status, request_type, previous_status, reason, return_shipping_fee_krw, exchange_size",
+    )
     .eq("id", requestId)
     .eq("order_id", id)
     .maybeSingle();

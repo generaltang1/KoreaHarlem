@@ -2,8 +2,6 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { CommerceAtmosphere } from "@/components/mypage/CommerceAtmosphere";
 import { OrderDetailView, type OrderDetailData } from "@/components/commerce/OrderDetailView";
 import { OrderCancelRefundSection } from "@/components/commerce/OrderCancelRefundSection";
@@ -93,7 +91,6 @@ export default function OrderInquiryPage() {
 
   return (
     <>
-      <Header />
       <CommerceAtmosphere className="px-4 py-12 sm:px-8">
         <div className="mx-auto max-w-3xl">
           <h1 className="text-2xl font-bold">비회원 주문조회</h1>
@@ -191,7 +188,6 @@ export default function OrderInquiryPage() {
           ) : null}
         </div>
       </CommerceAtmosphere>
-      <Footer />
     </>
   );
 }

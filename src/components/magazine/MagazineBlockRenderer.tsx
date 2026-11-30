@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { extractYoutubeId, type MagazineBlock } from "@/lib/magazineBlocks";
 
 export function MagazineBlockRenderer({ blocks }: { blocks: MagazineBlock[] }) {
@@ -41,12 +42,7 @@ function Block({ block }: { block: MagazineBlock }) {
       if (!block.url) return null;
       return (
         <figure className="space-y-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={block.url}
-            alt={block.caption || ""}
-            className="w-full rounded-[8px] object-cover"
-          />
+          <Image src={block.url} alt={block.caption || ""} width={800} height={600} className="w-full rounded-[8px] object-cover" />
           {(block.caption || block.credit) && (
             <figcaption className="text-xs text-[#a8a49b]">
               {[block.caption, block.credit].filter(Boolean).join(" · ")}

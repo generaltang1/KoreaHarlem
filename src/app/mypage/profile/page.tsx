@@ -15,7 +15,7 @@ export default async function MyProfilePage() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("nickname, phone, default_shipping, notify_order, marketing_consent")
+    .select("nickname, phone, avatar_url, default_shipping, notify_order, marketing_consent")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -36,6 +36,7 @@ export default async function MyProfilePage() {
           provider,
           nickname: profile?.nickname?.trim() || metaNickname,
           phone: profile?.phone ?? "",
+          avatarUrl: profile?.avatar_url ?? null,
           defaultShipping: shipping
             ? {
                 postcode: shipping.postcode ?? "",

@@ -1,11 +1,12 @@
 "use client";
+import { SmartImage } from "@/components/ui/SmartImage";
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { useDjSet } from "@/context/DjSetContext";
-import { usePlayer } from "@/context/PlayerContext";
+import { usePlayer, usePlayerProgress } from "@/context/PlayerContext";
 import { formatTrackDuration, isPricedForSale } from "@/lib/albums";
 import {
   albumDateLabel,
@@ -254,11 +255,12 @@ export function MusicHomeClient({
                           }`}
                         >
                           {album.cover_url ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
+                            <Image
                               src={album.cover_url}
                               alt={album.title}
-                              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                              fill
+                              sizes="(max-width: 768px) 45vw, 180px"
+                              className="object-cover transition duration-500 group-hover:scale-105"
                             />
                           ) : (
                             <div className="flex h-full items-center justify-center text-[11px] text-[#6e6b65]">
@@ -326,7 +328,7 @@ function HeroSelects() {
         <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-[8px] bg-[#0a0a0a]">
           {current?.cover_url ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={current.cover_url} alt="" className="h-full w-full object-cover" />
+            <SmartImage src={current.cover_url} alt="" fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
           ) : (
             <div className="flex h-full items-center justify-center bg-[#FBC201] font-black text-[#0a0a0a]">
               KH
@@ -382,11 +384,7 @@ function NewReleasesSection({
               <div className="relative aspect-square w-full overflow-hidden rounded-[6px] bg-[#151515]">
                 {album.cover_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={album.cover_url}
-                    alt={album.title}
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                  />
+                  <SmartImage src={album.cover_url} alt={album.title} fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover transition duration-500 group-hover:scale-105" />
                 ) : (
                   <div className="flex h-full items-center justify-center text-[#6e6b65]">—</div>
                 )}
@@ -439,7 +437,8 @@ function CollectionPlayer({
   playRequest: number;
 }) {
   const { addItem } = useCart();
-  const { currentTrack, isPlaying, playQueue, play, pause, currentTime, duration } = usePlayer();
+  const { currentTrack, isPlaying, playQueue, play, pause } = usePlayer();
+  const { currentTime, duration } = usePlayerProgress();
 
   const queue = album ? cardTracksToPlayerQueue(album) : [];
   const activeIndex = queue.findIndex((t) => t.id === currentTrack?.id);
@@ -481,16 +480,21 @@ function CollectionPlayer({
     <div className="sticky top-24 flex flex-col gap-3 border-l-0 border-[#262626] pl-0 lg:border-l lg:pl-6">
       <div className="relative aspect-square w-full overflow-hidden bg-[#151515]">
         {album.cover_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={album.cover_url} alt={album.title} className="h-full w-full object-cover" />
+          <Image
+            src={album.cover_url}
+            alt={album.title}
+            fill
+            sizes="(max-width: 1024px) 90vw, 420px"
+            className="object-cover"
+            priority
+          />
         ) : null}
       </div>
 
       <div className="flex gap-2">
         <div className="relative h-[60px] w-[60px] overflow-hidden bg-[#0a0a0a]">
           {album.cover_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={album.cover_url} alt="" className="h-full w-full object-cover" />
+            <Image src={album.cover_url} alt="" fill sizes="60px" className="object-cover" />
           ) : null}
         </div>
         <div className="flex h-[60px] w-[60px] flex-col items-center justify-center border border-[#262626] bg-[#151515] font-mono text-[10px] font-bold text-[#6e6b65]">
@@ -683,7 +687,7 @@ function MagazineMusicStrip({ posts }: { posts: MusicHomeMagazine[] }) {
               <div className="relative mb-3 aspect-[16/10] w-full overflow-hidden bg-[#151515]">
                 {post.cover_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={post.cover_url} alt="" className="h-full w-full object-cover" />
+                  <SmartImage src={post.cover_url} alt="" fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
                 ) : null}
               </div>
               <p className="font-mono text-[10px] uppercase tracking-widest text-[#6e6b65]">
@@ -725,11 +729,7 @@ function CdVinylStrip({ products }: { products: ProductWithImages[] }) {
                 <div className="relative aspect-square w-full overflow-hidden rounded-[6px] bg-[#151515]">
                   {image ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={image}
-                      alt={product.title}
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                    />
+                    <SmartImage src={image} alt={product.title} fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover transition duration-500 group-hover:scale-105" />
                   ) : null}
                 </div>
                 <h4 className="line-clamp-2 text-[14px] font-bold text-[#f4f1ea] group-hover:text-[#FBC201]">

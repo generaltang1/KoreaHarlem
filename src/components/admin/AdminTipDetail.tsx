@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { SmartImage } from "@/components/ui/SmartImage";
 import type { TipReportWithAttachments } from "@/lib/tips";
 
 interface AdminTipDetailProps {
@@ -111,10 +112,11 @@ export function AdminTipDetail({ tipId }: AdminTipDetailProps) {
                   {att.file_name || att.kind} · {att.mime_type}
                 </p>
                 {att.kind === "image" ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <SmartImage
                     src={att.file_url}
                     alt={att.file_name ?? ""}
+                    width={960}
+                    height={640}
                     className="mt-2 max-h-80 max-w-full object-contain"
                   />
                 ) : att.kind === "video" ? (

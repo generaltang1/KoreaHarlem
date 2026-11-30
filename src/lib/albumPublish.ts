@@ -1,4 +1,6 @@
+import { unstable_cache } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { createServiceClient } from "@/lib/supabase/admin";
 
 export type AlbumType = "single" | "ep" | "album" | "mix" | "mixtape" | "playlist";
 export type AlbumPublishMode = "public" | "scheduled" | "private";
@@ -93,3 +95,13 @@ export async function publishDueAlbums(
   }
   return data?.length ?? 0;
 }
+
+/** 공개 페이지용 — 최대 60초에 1번만 UPDATE 시도 (요청마다 블로킹 방지) */
+export const publishDueAlbumsThrottled = unstable_cache(
+  async () => {
+    const admin = createServiceClient();
+    return publishDueAlbums(admin);
+  },
+  ["publish-due-albums-throttled"],
+  { revalidate: 60 },
+);

@@ -1,4 +1,5 @@
 "use client";
+import { SmartImage } from "@/components/ui/SmartImage";
 
 import Link from "next/link";
 import { formatMinorAmount, getCurrency } from "@/lib/currency";
@@ -132,10 +133,11 @@ export function OrderDetailView({
           {order.items.map((item, i) => (
             <li key={i} className="flex gap-4 py-3 text-sm">
               {item.image_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
+                <SmartImage
                   src={item.image_url}
                   alt=""
+                  width={64}
+                  height={64}
                   className="h-16 w-16 shrink-0 rounded-[6px] object-cover"
                 />
               ) : null}

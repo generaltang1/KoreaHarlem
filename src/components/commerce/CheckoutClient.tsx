@@ -1,9 +1,9 @@
 "use client";
+import { SmartImage } from "@/components/ui/SmartImage";
 
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { loadTossPayments } from "@tosspayments/tosspayments-sdk";
 import { DaumPostcodeButton } from "@/components/commerce/DaumPostcodeButton";
 import { useCart, type CartLine } from "@/context/CartContext";
 import { useCurrency } from "@/context/CurrencyContext";
@@ -146,7 +146,9 @@ export function CheckoutClient() {
     (async () => {
       const { data: main } = await supabase
         .from("products")
-        .select("*, product_images(*)")
+        .select(
+          "id, title, price_krw, is_sale, is_published, category, ticket_packages, shipping_fee_krw, free_shipping_threshold_krw, product_images(url, sort_order)",
+        )
         .eq("id", buyId)
         .eq("is_published", true)
         .maybeSingle();
@@ -204,7 +206,9 @@ export function CheckoutClient() {
         for (const spec of addonSpecs) {
           const { data: addon } = await supabase
             .from("products")
-            .select("*, product_images(*)")
+            .select(
+          "id, title, price_krw, is_sale, is_published, category, ticket_packages, shipping_fee_krw, free_shipping_threshold_krw, product_images(url, sort_order)",
+        )
             .eq("id", spec.productId)
             .eq("is_published", true)
             .eq("is_sale", true)
@@ -411,6 +415,7 @@ export function CheckoutClient() {
       const orderJson = await orderRes.json();
       if (!orderRes.ok) throw new Error(orderJson.message || "주문 생성 실패");
 
+      const { loadTossPayments } = await import("@tosspayments/tosspayments-sdk");
       const toss = await loadTossPayments(clientKey);
       const payment = toss.payment({ customerKey: orderJson.customerKey });
       const amountValue = toTossAmountValue(settleMinor, settlement);
@@ -718,10 +723,11 @@ export function CheckoutClient() {
                   className={`flex gap-3 py-3 text-sm ${showUnavailable ? "opacity-50" : ""}`}
                 >
                   {line.imageUrl && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <SmartImage
                       src={line.imageUrl}
                       alt=""
+                      width={48}
+                      height={64}
                       className={`h-16 w-12 shrink-0 object-cover ${showUnavailable ? "grayscale" : ""}`}
                     />
                   )}

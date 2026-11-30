@@ -1,45 +1,55 @@
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { Hero } from "@/components/home/Hero";
+import { HomeAtmosphere, HomeFlareDivider } from "@/components/home/HomeAtmosphere";
 import { HomeMagazine } from "@/components/home/HomeMagazine";
-import { HomeTicket } from "@/components/home/HomeTicket";
+import { HomeParty } from "@/components/home/HomeParty";
 import { HomeThinkSticky } from "@/components/home/HomeThinkSticky";
 import { HomeCollection } from "@/components/home/HomeCollection";
 import { HomeStore } from "@/components/home/HomeStore";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { createServiceClient } from "@/lib/supabase/admin";
-import { getAlbumArtistName } from "@/lib/albums";
 import { formatThinkAuthorDisplay, type ThinkPostListItem } from "@/lib/think";
 import type { ProductWithImages } from "@/lib/products";
 import { isSoldOut } from "@/lib/products";
 import { fetchSizeStockMaps } from "@/lib/productSizeStock";
 import { searchSaleProductsPaged } from "@/lib/productSearch";
+import { fetchPublishedMagazine } from "@/lib/magazineQueries";
+import { publishDueAlbumsThrottled } from "@/lib/albumPublish";
+import { mapAlbumRow, type MusicAlbumCard } from "@/lib/musicCatalog";
+
+const HOME_PRODUCT_SELECT =
+  "id, title, description, price_krw, stock, sizes, is_sale, is_published, created_at, category, subcategory, show_stock, event_starts_at, event_ends_at, venue, venue_address, venue_lat, venue_lng, minors_allowed, lineup, ticket_packages, featured_on_home, product_images(url, sort_order)";
+
+const HOME_TRACK_SELECT =
+  "album_tracks(id, album_id, track_order, title, audio_url, duration, is_title_track, digital_price_krw)";
+
+const HOME_THINK_SELECT =
+  "id, title, user_id, author_nickname, is_notice, recommend_count, view_count, created_at, comment_count, is_hidden, flair";
 
 async function getFeaturedTicket(): Promise<ProductWithImages | null> {
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const base = () =>
       supabase
         .from("products")
-        .select("*, product_images(*)")
+        .select(HOME_PRODUCT_SELECT)
         .eq("category", "ticket")
         .eq("is_published", true)
         .eq("is_sale", true);
 
-    const { data: featured } = await base()
-      .eq("featured_on_home", true)
-      .order("created_at", { ascending: false })
-      .limit(5);
-
-    const { data: latest } = await base()
-      .order("created_at", { ascending: false })
-      .limit(10);
+    const [featuredRes, latestRes] = await Promise.all([
+      base()
+        .eq("featured_on_home", true)
+        .order("created_at", { ascending: false })
+        .limit(5),
+      base().order("created_at", { ascending: false }).limit(10),
+    ]);
+    const featured = featuredRes.data;
+    const latest = latestRes.data;
 
     const candidates = [
       ...((featured as ProductWithImages[]) ?? []),
       ...((latest as ProductWithImages[]) ?? []),
     ];
-    // 중복 제거
     const seen = new Set<string>();
     const unique = candidates.filter((p) => {
       if (seen.has(p.id)) return false;
@@ -56,9 +66,10 @@ async function getFeaturedTicket(): Promise<ProductWithImages | null> {
 
     for (const product of unique) {
       const sizeStocks = stockMaps.get(product.id);
-      const withStock = sizeStocks && Object.keys(sizeStocks).length > 0
-        ? { ...product, sizeStocks }
-        : product;
+      const withStock =
+        sizeStocks && Object.keys(sizeStocks).length > 0
+          ? { ...product, sizeStocks }
+          : product;
       if (!isSoldOut(withStock)) return withStock;
     }
 
@@ -70,11 +81,12 @@ async function getFeaturedTicket(): Promise<ProductWithImages | null> {
 
 async function getHomeThinkPosts(): Promise<{ posts: ThinkPostListItem[]; total: number }> {
   try {
-    const admin = createServiceClient() ?? (await createClient());
+    const admin = createServiceClient() ?? createPublicClient();
     const { data, count } = await admin
       .from("think_posts")
-      .select("*", { count: "exact" })
+      .select(HOME_THINK_SELECT, { count: "exact" })
       .eq("is_notice", false)
+      .or("is_hidden.is.null,is_hidden.eq.false")
       .order("created_at", { ascending: false })
       .limit(8);
 
@@ -89,28 +101,21 @@ async function getHomeThinkPosts(): Promise<{ posts: ThinkPostListItem[]; total:
   }
 }
 
-async function getHomeAlbums() {
+async function getHomeAlbums(): Promise<MusicAlbumCard[]> {
   try {
-    const supabase = await createClient();
-    const { data } = await supabase
-      .from("albums")
-      .select("id, title, cover_url, artist_name, artist_id, artists(name), created_at")
-      .order("created_at", { ascending: false })
-      .limit(10);
-
-    return (data ?? []).map((album) => ({
-      id: album.id as string,
-      title: album.title as string,
-      cover_url: (album.cover_url as string | null) ?? null,
-      artist: getAlbumArtistName({
-        artist_name:
-          (album.artist_name as string | null) ||
-          (Array.isArray(album.artists)
-            ? (album.artists[0] as { name?: string } | undefined)?.name
-            : (album.artists as { name?: string } | null)?.name) ||
-          null,
-      }),
-    }));
+    const supabase = createPublicClient();
+    const fullSelect = `id, title, artist_id, artist_name, description, cover_url, digital_price_krw, created_at, is_published, artists(name), ${HOME_TRACK_SELECT}`;
+    const [{ data, error }] = await Promise.all([
+      supabase
+        .from("albums")
+        .select(fullSelect)
+        .eq("is_published", true)
+        .order("created_at", { ascending: false })
+        .limit(12),
+      publishDueAlbumsThrottled(),
+    ]);
+    if (error || !data) return [];
+    return data.map((row) => mapAlbumRow(row as Parameters<typeof mapAlbumRow>[0]));
   } catch {
     return [];
   }
@@ -118,56 +123,61 @@ async function getHomeAlbums() {
 
 async function getHomeStoreProducts(): Promise<ProductWithImages[]> {
   try {
-    const supabase = await createClient();
-    // /sale 과 동일: 진열함(is_published) + 품절 아님
-    // Ticket 탭이 /sale?category=ticket 과 같은 후보를 갖도록 티켓 목록도 합침
-    const [all, tickets] = await Promise.all([
-      searchSaleProductsPaged(supabase, { from: 0, to: 199 }),
-      searchSaleProductsPaged(supabase, {
-        category: "ticket",
-        from: 0,
-        to: 199,
-      }),
-    ]);
-
-    const seen = new Set<string>();
-    const merged: ProductWithImages[] = [];
-    for (const product of [...all.data, ...tickets.data]) {
-      if (seen.has(product.id)) continue;
-      seen.add(product.id);
-      merged.push(product);
-    }
-
-    merged.sort(
-      (a, b) =>
-        new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+    const supabase = createPublicClient();
+    const all = await searchSaleProductsPaged(supabase, { from: 0, to: 23 });
+    const sorted = [...all.data].sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
     );
-    return merged;
+    return sorted;
   } catch {
     return [];
   }
 }
 
+export const revalidate = 60;
+
 export default async function Home() {
-  const [ticket, think, albums, products] = await Promise.all([
+  const [ticket, think, albums, products, magazine] = await Promise.all([
     getFeaturedTicket(),
     getHomeThinkPosts(),
     getHomeAlbums(),
     getHomeStoreProducts(),
+    fetchPublishedMagazine(20),
   ]);
 
   return (
     <>
-      <Header />
-      <main id="home-main" className="bg-[#0a0a0c]">
-        <Hero />
-        <HomeMagazine />
-        <HomeTicket ticket={ticket} />
-        <HomeThinkSticky posts={think.posts} totalCount={think.total} />
-        <HomeCollection albums={albums} />
-        <HomeStore products={products} />
+      <main
+        id="home-main"
+        className="relative overflow-hidden bg-[#0a0a0a] text-[#f4f1ea] [font-family:var(--font-f-sans),var(--font-geist-sans),sans-serif]"
+      >
+        <HomeAtmosphere />
+        <div className="relative z-[1]">
+          <Hero />
+          {/* A-01 PC: Magazine→Party→THINK→Selects→Store / A-02 모바일: Party(티켓)를 Magazine 앞으로 */}
+          <div className="flex flex-col">
+            <div className="order-2 md:order-1">
+              <HomeMagazine posts={magazine} />
+              <HomeFlareDivider />
+            </div>
+            <div className="order-1 md:order-2">
+              <HomeParty ticket={ticket} />
+              <HomeFlareDivider />
+            </div>
+            <div className="order-3">
+              <HomeThinkSticky posts={think.posts} totalCount={think.total} />
+              <HomeFlareDivider />
+            </div>
+            <div className="order-4">
+              <HomeCollection albums={albums} />
+              <HomeFlareDivider />
+            </div>
+            <div className="order-5">
+              <HomeStore products={products} />
+            </div>
+          </div>
+        </div>
       </main>
-      <Footer />
     </>
   );
 }

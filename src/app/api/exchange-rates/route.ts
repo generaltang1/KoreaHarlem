@@ -7,6 +7,12 @@ import {
 
 const CODES: CurrencyCode[] = ["KRW", "USD", "EUR", "JPY", "GBP", "CNY", "RUB"];
 
+export const revalidate = 3600;
+
+const CACHE_HEADERS = {
+  "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+};
+
 /**
  * Live FX rates as KRW per 1 unit of foreign currency.
  * Cached ~1h (upstream updates about once a day).
@@ -40,16 +46,22 @@ export async function GET() {
       rates[code] = Math.round((1 / perKrw) * 100) / 100;
     }
 
-    return NextResponse.json({
-      source: "live",
-      updatedAt: data.time_last_update_utc ?? null,
-      rates,
-    });
+    return NextResponse.json(
+      {
+        source: "live",
+        updatedAt: data.time_last_update_utc ?? null,
+        rates,
+      },
+      { headers: CACHE_HEADERS },
+    );
   } catch {
-    return NextResponse.json({
-      source: "fallback",
-      updatedAt: null,
-      rates: FALLBACK_RATES,
-    });
+    return NextResponse.json(
+      {
+        source: "fallback",
+        updatedAt: null,
+        rates: FALLBACK_RATES,
+      },
+      { headers: CACHE_HEADERS },
+    );
   }
 }

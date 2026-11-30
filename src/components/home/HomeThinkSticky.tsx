@@ -1,121 +1,78 @@
 import Link from "next/link";
 import type { ThinkPostListItem } from "@/lib/think";
 import { formatThinkDate } from "@/lib/think";
+import { HomeSectionHead } from "@/components/home/HomeSectionHead";
 
-const STICKY_COLORS = [
-  { bg: "bg-[#d9ff38]", border: "border-[#c2ea24]", text: "text-neutral-950", muted: "text-neutral-800" },
-  { bg: "bg-[#fef08a]", border: "border-[#fde047]", text: "text-neutral-900", muted: "text-neutral-700" },
-  { bg: "bg-[#a5f3fc]", border: "border-[#67e8f9]", text: "text-neutral-950", muted: "text-neutral-800" },
-  { bg: "bg-[#fecdd3]", border: "border-[#fda4af]", text: "text-neutral-950", muted: "text-neutral-800" },
-  { bg: "bg-[#1a1e22]", border: "border-[#2d343c]", text: "text-neutral-100", muted: "text-neutral-400" },
-] as const;
-
-const ROTATIONS = ["-rotate-1", "rotate-1", "-rotate-2", "rotate-2", ""] as const;
-
-function stripHtml(html: string) {
-  return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-}
-
-function hashColor(id: string) {
-  let h = 0;
-  for (let i = 0; i < id.length; i++) h = (h + id.charCodeAt(i) * (i + 1)) % 997;
-  return h;
-}
-
-type HomeThinkStickyProps = {
+type Props = {
   posts: ThinkPostListItem[];
   totalCount: number;
 };
 
-export function HomeThinkSticky({ posts, totalCount }: HomeThinkStickyProps) {
+export function HomeThinkSticky({ posts, totalCount }: Props) {
+  const rows = posts.slice(0, 8);
+
   return (
     <section
       id="think-section"
-      className="border-b border-neutral-800 bg-[#0a0a0c] px-4 py-16 text-neutral-100 sm:px-8 sm:py-24"
+      className="border-b border-[rgba(244,241,234,0.08)] px-4 py-14 sm:px-8 sm:py-[96px]"
     >
-      <div className="mx-auto max-w-[1720px]">
-        <div className="mb-10 flex flex-col justify-between gap-6 border-b border-neutral-800 pb-8 md:flex-row md:items-end">
-          <div className="space-y-2">
-            <h2 className="text-3xl font-black uppercase tracking-tight sm:text-5xl">Think</h2>
-            <p className="max-w-2xl text-sm leading-relaxed text-neutral-400">
-              거리의 날것 같은 생각들. 포스트잇처럼 붙인 담론 아카이브.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="border border-neutral-800 bg-neutral-900/80 px-5 py-3 font-mono text-xs">
-              <div className="text-[10px] uppercase text-neutral-500">Total</div>
-              <div className="text-xl font-bold text-white">{totalCount}</div>
+      <div className="mx-auto max-w-[1280px]">
+        <HomeSectionHead
+          kicker="03 THINK / 커뮤니티"
+          title="THINK"
+          description="익명이지만 책임은 있습니다. 거리의 담론을 레딧형 피드로."
+          moreHref="/think"
+          moreLabel="THINK 전체 →"
+          meta={
+            <div className="flex items-center gap-3">
+              <div className="border border-[rgba(244,241,234,0.12)] bg-[#151515] px-4 py-2 font-mono text-[11px]">
+                <span className="text-[#6e6b65]">TOTAL </span>
+                <span className="font-bold text-[#f4f1ea]">{totalCount}</span>
+              </div>
+              <Link
+                href="/think/new"
+                className="bg-[#fbc201] px-4 py-2.5 text-[12px] font-bold text-[#0a0a0a] transition hover:bg-[#fee500]"
+              >
+                글쓰기
+              </Link>
             </div>
-            <Link
-              href="/think"
-              className="text-xs font-mono uppercase tracking-widest text-neutral-400 hover:text-white"
-            >
-              More →
-            </Link>
-            <Link
-              href="/think/new"
-              className="inline-flex items-center gap-2 border border-[#d4ff32] bg-[#d4ff32] px-5 py-3 text-xs font-bold font-mono text-black transition hover:bg-[#e2ff5e]"
-            >
-              + 글쓰기
-            </Link>
-          </div>
-        </div>
+          }
+        />
 
-        {posts.length === 0 ? (
-          <p className="py-12 text-center text-sm text-neutral-500">아직 게시글이 없습니다.</p>
+        {rows.length === 0 ? (
+          <p className="py-10 text-sm text-[#6e6b65]">아직 게시글이 없습니다.</p>
         ) : (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {posts.map((post) => {
-              const h = hashColor(post.id);
-              const color = STICKY_COLORS[h % STICKY_COLORS.length];
-              const rotate = ROTATIONS[h % ROTATIONS.length];
-              const excerpt = stripHtml(post.content_html).slice(0, 140);
-              return (
+          <ul className="divide-y divide-[rgba(244,241,234,0.08)] border-y border-[rgba(244,241,234,0.08)]">
+            {rows.map((post, i) => (
+              <li key={post.id}>
                 <Link
-                  key={post.id}
                   href={`/think/${post.id}`}
-                  className={`relative flex min-h-[240px] flex-col justify-between border p-6 shadow-2xl transition hover:z-10 hover:scale-105 hover:rotate-0 ${color.bg} ${color.border} ${color.text} ${rotate}`}
+                  className="flex items-start gap-3 px-1 py-3.5 transition hover:bg-[rgba(244,241,234,0.04)] sm:gap-4 sm:px-2"
                 >
-                  <div>
-                    <div className={`mb-3 flex items-center justify-between border-b pb-2 ${post.is_notice || color.bg.includes("1a1e22") ? "border-neutral-800" : "border-black/10"}`}>
-                      <span className="max-w-[150px] truncate font-mono text-xs font-extrabold uppercase">
-                        {post.author_display}
-                      </span>
-                      <span className={`font-mono text-[10px] ${color.muted}`}>
-                        {formatThinkDate(post.created_at)}
-                      </span>
+                  <span className="w-7 shrink-0 pt-0.5 font-mono text-[12px] text-[#6e6b65]">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {post.flair ? (
+                        <span className="border border-[rgba(244,241,234,0.16)] px-1.5 py-0.5 text-[10px] text-[#a8a49b]">
+                          {post.flair}
+                        </span>
+                      ) : null}
+                      <h3 className="truncate text-[14px] font-semibold text-[#f4f1ea] sm:text-[15px]">
+                        {post.title}
+                      </h3>
                     </div>
-                    <h3 className="mb-2 line-clamp-2 text-sm font-bold leading-snug">{post.title}</h3>
-                    <p className="line-clamp-4 text-sm leading-relaxed">{excerpt || "…"}</p>
-                  </div>
-                  <div
-                    className={`mt-4 flex items-center justify-between border-t pt-3 font-mono text-xs ${
-                      color.bg.includes("1a1e22") ? "border-neutral-800" : "border-black/10"
-                    }`}
-                  >
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="text-red-500">♥</span>
-                      <span className="font-bold">{post.recommend_count}</span>
-                    </span>
-                    <span className={`inline-flex items-center gap-1 ${color.muted}`}>
-                      <span aria-hidden>💬</span>
-                      {post.comment_count ?? 0}
-                    </span>
+                    <p className="mt-1 text-[11px] text-[#6e6b65]">
+                      {post.author_display} · {formatThinkDate(post.created_at)} · 추천{" "}
+                      {post.recommend_count} · 댓글 {post.comment_count ?? 0}
+                    </p>
                   </div>
                 </Link>
-              );
-            })}
-          </div>
+              </li>
+            ))}
+          </ul>
         )}
-
-        <div className="mt-10 text-right">
-          <Link
-            href="/think"
-            className="text-xs font-mono uppercase tracking-widest text-neutral-400 hover:text-white"
-          >
-            More →
-          </Link>
-        </div>
       </div>
     </section>
   );

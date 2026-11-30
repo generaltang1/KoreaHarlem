@@ -12,10 +12,19 @@ import { calcShippingFee, formatShippingLabel } from "@/lib/shipping";
 import { useCart } from "@/context/CartContext";
 import { useCurrency } from "@/context/CurrencyContext";
 import { createClient } from "@/lib/supabase/client";
+import dynamic from "next/dynamic";
 import { ProductImageZoom } from "@/components/commerce/ProductImageZoom";
 import { ProductPolicyNotice } from "@/components/commerce/ProductPolicyNotice";
-import { ProductReviewsAndQna } from "@/components/commerce/ProductReviewsAndQna";
-import { SizeGuideModal } from "@/components/commerce/SizeGuideModal";
+
+const ProductReviewsAndQna = dynamic(
+  () =>
+    import("@/components/commerce/ProductReviewsAndQna").then((m) => m.ProductReviewsAndQna),
+  { ssr: false },
+);
+const SizeGuideModal = dynamic(
+  () => import("@/components/commerce/SizeGuideModal").then((m) => m.SizeGuideModal),
+  { ssr: false },
+);
 import {
   TicketCancelRefund,
   TicketReceiveNotice,
@@ -23,7 +32,8 @@ import {
 import { TicketEventInfo } from "@/components/commerce/TicketEventInfo";
 import { ProductCard } from "@/components/commerce/ProductCard";
 import { parseTicketLineup, parseTicketPackages } from "@/lib/ticketMeta";
-import { NaverMap } from "@/components/maps/NaverMap";
+import { formatSeoulDateTimeRange } from "@/lib/formatSeoulDateTime";
+import { LazyNaverMap as NaverMap } from "@/components/maps/LazyNaverMap";
 import { site } from "@/lib/siteTheme";
 import type { ProductWithImages } from "@/lib/products";
 
@@ -174,21 +184,15 @@ export function ProductDetailClient({
 
   const totalKrw = merchandiseKrw + shippingKrw;
 
-  const eventWhen = useMemo(() => {
-    if (!product.event_starts_at && !product.event_ends_at) return null;
-    const fmt = (iso: string) =>
-      new Date(iso).toLocaleString("ko-KR", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    if (product.event_starts_at && product.event_ends_at) {
-      return `${fmt(product.event_starts_at)} – ${fmt(product.event_ends_at)}`;
-    }
-    return fmt((product.event_starts_at || product.event_ends_at)!);
-  }, [product.event_starts_at, product.event_ends_at]);
+  const eventWhen = useMemo(
+    () =>
+      formatSeoulDateTimeRange(
+        product.event_starts_at,
+        product.event_ends_at,
+        " – ",
+      ),
+    [product.event_starts_at, product.event_ends_at],
+  );
 
   const validate = () => {
     if (!purchasable) return "현재 판매 중인 상품이 아닙니다.";

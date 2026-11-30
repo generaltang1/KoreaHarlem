@@ -1,17 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { DaumPostcodeButton } from "@/components/commerce/DaumPostcodeButton";
 import { authProviderLabel, type AuthProviderKind } from "@/lib/auth/provider";
 import { mp } from "@/lib/mypageTheme";
+import {
+  UserAvatar,
+  dispatchAvatarUpdated,
+} from "@/components/ui/UserAvatar";
 
 export type ProfileFormInitial = {
   email: string;
   provider: AuthProviderKind;
   nickname: string;
   phone: string;
+  avatarUrl: string | null;
   defaultShipping: {
     postcode: string;
     address: string;
@@ -24,8 +29,10 @@ export type ProfileFormInitial = {
 
 export function ProfileForm({ initial }: { initial: ProfileFormInitial }) {
   const router = useRouter();
+  const fileRef = useRef<HTMLInputElement>(null);
   const [nickname, setNickname] = useState(initial.nickname);
   const [phone, setPhone] = useState(initial.phone);
+  const [avatarUrl, setAvatarUrl] = useState(initial.avatarUrl);
   const [postcode, setPostcode] = useState(initial.defaultShipping?.postcode ?? "");
   const [address, setAddress] = useState(initial.defaultShipping?.address ?? "");
   const [addressDetail, setAddressDetail] = useState(
@@ -37,11 +44,55 @@ export function ProfileForm({ initial }: { initial: ProfileFormInitial }) {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [avatarLoading, setAvatarLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [withdrawOpen, setWithdrawOpen] = useState(false);
 
   const isEmail = initial.provider === "email";
+
+  const handleAvatarChange = async (file: File | null) => {
+    if (!file) return;
+    setError("");
+    setMessage("");
+    setAvatarLoading(true);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const res = await fetch("/api/mypage/avatar", { method: "POST", body });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.message || "업로드 실패");
+      const url = (json.avatarUrl as string) || null;
+      setAvatarUrl(url);
+      dispatchAvatarUpdated(url);
+      setMessage("프로필 사진이 저장되었습니다.");
+      router.refresh();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "업로드 중 오류가 발생했습니다.");
+    } finally {
+      setAvatarLoading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  };
+
+  const handleAvatarRemove = async () => {
+    setError("");
+    setMessage("");
+    setAvatarLoading(true);
+    try {
+      const res = await fetch("/api/mypage/avatar", { method: "DELETE" });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.message || "삭제 실패");
+      setAvatarUrl(null);
+      dispatchAvatarUpdated(null);
+      setMessage("프로필 사진을 기본 이미지로 되돌렸습니다.");
+      router.refresh();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "삭제 중 오류가 발생했습니다.");
+    } finally {
+      setAvatarLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -120,6 +171,43 @@ export function ProfileForm({ initial }: { initial: ProfileFormInitial }) {
       <section className={`${mp.card} p-5 sm:p-6`}>
         <h2 className="text-sm font-semibold">계정</h2>
         <div className="mt-4 space-y-4">
+          <div>
+            <span className={mp.label}>프로필 사진</span>
+            <div className="mt-2 flex flex-wrap items-center gap-4">
+              <UserAvatar src={avatarUrl} size={72} alt="내 프로필" />
+              <div className="flex flex-col gap-2">
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  className="hidden"
+                  onChange={(e) => handleAvatarChange(e.target.files?.[0] ?? null)}
+                />
+                <button
+                  type="button"
+                  disabled={avatarLoading}
+                  onClick={() => fileRef.current?.click()}
+                  className={`${mp.ghostBtn} text-xs disabled:opacity-50`}
+                >
+                  {avatarLoading ? "처리 중..." : "사진 등록"}
+                </button>
+                {avatarUrl ? (
+                  <button
+                    type="button"
+                    disabled={avatarLoading}
+                    onClick={handleAvatarRemove}
+                    className="text-left text-xs text-[#a8a49b] underline-offset-2 hover:text-[#f4f1ea] hover:underline disabled:opacity-50"
+                  >
+                    기본 이미지로 변경
+                  </button>
+                ) : (
+                  <p className={`text-xs ${mp.muted}`}>
+                    등록하지 않으면 기본 프로필(실루엣)이 표시됩니다.
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
           <div>
             <span className={mp.label}>로그인 수단</span>
             <span className={mp.badge}>

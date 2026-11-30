@@ -14,7 +14,7 @@ export async function GET() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("nickname, phone, default_shipping, notify_order, marketing_consent")
+    .select("nickname, phone, avatar_url, default_shipping, notify_order, marketing_consent")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -30,6 +30,7 @@ export async function GET() {
     provider,
     nickname: profile?.nickname?.trim() || metaNickname,
     phone: profile?.phone ?? "",
+    avatarUrl: profile?.avatar_url ?? null,
     defaultShipping: profile?.default_shipping ?? null,
     notifyOrder: profile?.notify_order ?? true,
     marketingConsent: profile?.marketing_consent ?? false,

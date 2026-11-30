@@ -1,4 +1,5 @@
 "use client";
+import { SmartImage } from "@/components/ui/SmartImage";
 
 import Link from "next/link";
 import { usePlayer } from "@/context/PlayerContext";
@@ -32,11 +33,12 @@ export function AlbumCoverPlayCard({ album, linkToDetail = true }: Props) {
   };
 
   const cover = album.cover_url ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <SmartImage
       src={album.cover_url}
       alt=""
-      className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+      fill
+      sizes="(max-width:768px) 50vw, 25vw"
+      className="object-cover transition duration-500 group-hover:scale-[1.03]"
     />
   ) : (
     <div className="flex h-full items-center justify-center text-[#6e6b65]">KH</div>

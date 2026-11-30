@@ -8,11 +8,9 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     /*
-     * 다음을 제외한 모든 경로에서 실행:
-     * - _next/static (정적 파일)
-     * - _next/image (이미지 최적화)
-     * - favicon.ico, 이미지 파일
+     * 정적·이미지·아이콘·폰트는 제외. 공개 탐색은 middleware 내부에서
+     * auth 쿠키 없으면 getUser 왕복도 스킵.
      */
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|mp3|mp4|webm|css|js|map|txt|xml)$).*)",
   ],
 };

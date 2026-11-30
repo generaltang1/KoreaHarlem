@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { CommerceAtmosphere } from "@/components/mypage/CommerceAtmosphere";
 import { mp } from "@/lib/mypageTheme";
 
@@ -30,7 +28,6 @@ const pillars = [
 export default function AboutPage() {
   return (
     <>
-      <Header />
       <CommerceAtmosphere>
         <div className="relative mx-auto max-w-[1120px] px-4 py-16 sm:px-8 sm:py-20">
           <p className="text-[11px] font-medium tracking-wide text-[#FEE500]">소개</p>
@@ -81,7 +78,6 @@ export default function AboutPage() {
           </section>
         </div>
       </CommerceAtmosphere>
-      <Footer />
     </>
   );
 }

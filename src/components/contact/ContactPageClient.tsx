@@ -2,8 +2,6 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { TipReportModal } from "@/components/tips/TipReportModal";
 import { CommerceAtmosphere } from "@/components/mypage/CommerceAtmosphere";
 import { mp } from "@/lib/mypageTheme";
@@ -21,7 +19,6 @@ export function ContactPageClient() {
 
   return (
     <>
-      <Header />
       <CommerceAtmosphere>
         <div className="relative mx-auto max-w-[1120px] px-4 py-16 sm:px-8">
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">고객센터</h1>
@@ -130,7 +127,6 @@ export function ContactPageClient() {
           </div>
         </div>
       </CommerceAtmosphere>
-      <Footer />
       {tipOpen && <TipReportModal onClose={() => setTipOpen(false)} />}
     </>
   );

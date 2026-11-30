@@ -8,8 +8,13 @@ import { getProductImages, isPurchasable, isSoldOut } from "@/lib/products";
 import { getStockForSize } from "@/lib/stock";
 import { useCart } from "@/context/CartContext";
 import { useCurrency } from "@/context/CurrencyContext";
-import { QuickViewModal } from "@/components/commerce/QuickViewModal";
+import dynamic from "next/dynamic";
 import { site } from "@/lib/siteTheme";
+
+const QuickViewModal = dynamic(
+  () => import("@/components/commerce/QuickViewModal").then((m) => m.QuickViewModal),
+  { ssr: false },
+);
 
 interface ProductCardProps {
   product: ProductWithImages;

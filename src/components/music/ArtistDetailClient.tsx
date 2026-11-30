@@ -1,4 +1,5 @@
 "use client";
+import { SmartImage } from "@/components/ui/SmartImage";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -416,12 +417,7 @@ export function ArtistDetailClient({
                         aria-label={`${album.title} 트랙 보기`}
                       >
                         {album.cover_url ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={album.cover_url}
-                            alt=""
-                            className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-                          />
+                          <SmartImage src={album.cover_url} alt="" fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover transition duration-500 group-hover:scale-[1.03]" />
                         ) : (
                           <span className="flex h-full items-center justify-center text-[#6e6b65]">KH</span>
                         )}
@@ -574,7 +570,7 @@ export function ArtistDetailClient({
                     <div className="relative h-[246px] w-full overflow-hidden bg-[#151515]">
                       {post.cover_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={post.cover_url} alt="" className="h-full w-full object-cover" />
+                        <SmartImage src={post.cover_url} alt="" fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
                       ) : null}
                     </div>
                     <div className="flex flex-col gap-2.5 px-2 pt-[14px]">
@@ -626,7 +622,7 @@ export function ArtistDetailClient({
                     <span className="relative size-[88px] shrink-0 overflow-hidden rounded-[6px] bg-[#0a0a0a]">
                       {p.image ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={p.image} alt="" className="h-full w-full object-cover" />
+                        <SmartImage src={p.image} alt="" fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
                       ) : null}
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-1.5 font-bold">

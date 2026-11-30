@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { DjSetTrack } from "@/lib/djSet";
+import { resizeImageFile } from "@/lib/resizeImageFile";
 
 export function AdminDjSetManager() {
   const supabase = createClient();
@@ -41,7 +42,7 @@ export function AdminDjSetManager() {
     setError("");
     const { data, error: fetchError } = await supabase
       .from("dj_set_tracks")
-      .select("*")
+      .select("id, title, artist, audio_url, cover_url, sort_order, is_published, created_at")
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true });
     if (fetchError) {
@@ -90,11 +91,16 @@ export function AdminDjSetManager() {
   };
 
   const uploadFile = async (file: File, folder: string) => {
-    const ext = file.name.split(".").pop() || "bin";
+    const prepared =
+      folder === "covers" && file.type.startsWith("image/")
+        ? await resizeImageFile(file, { maxEdge: 800 })
+        : file;
+    const ext = prepared.name.split(".").pop() || "bin";
     const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
-    const { error: uploadError } = await supabase.storage.from("dj-set").upload(path, file, {
+    const { error: uploadError } = await supabase.storage.from("dj-set").upload(path, prepared, {
       cacheControl: "3600",
       upsert: false,
+      contentType: prepared.type || undefined,
     });
     if (uploadError) throw uploadError;
     const { data } = supabase.storage.from("dj-set").getPublicUrl(path);

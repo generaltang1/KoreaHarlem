@@ -34,20 +34,26 @@ export async function GET(_request: Request, context: RouteContext) {
     return NextResponse.json({ message: "주문을 찾을 수 없습니다." }, { status: 404 });
   }
 
-  const { data: items } = await admin
-    .from("order_items")
-    .select("id, product_id, title, size, quantity, unit_price, currency, image_url")
-    .eq("order_id", id);
+  const [itemsRes, csExtended, historiesRes] = await Promise.all([
+    admin
+      .from("order_items")
+      .select("id, product_id, title, size, quantity, unit_price, currency, image_url")
+      .eq("order_id", id),
+    admin
+      .from("order_cs_requests")
+      .select(EXTENDED_CS_SELECT)
+      .eq("order_id", id)
+      .order("created_at", { ascending: false }),
+    admin
+      .from("order_status_histories")
+      .select("id, from_status, to_status, reason, created_at")
+      .eq("order_id", id)
+      .order("created_at", { ascending: false }),
+  ]);
 
+  const items = itemsRes.data;
   let csRequests: Record<string, unknown>[] | null = null;
-  const { data: extendedRows, error: csError } = await admin
-    .from("order_cs_requests")
-    .select(EXTENDED_CS_SELECT)
-    .eq("order_id", id)
-    .order("created_at", { ascending: false });
-
-  if (csError) {
-    // add_exchange_stock_hold.sql이 아직 실행되지 않은 경우 기본 컬럼으로 폴백
+  if (csExtended.error) {
     const { data: basicRows } = await admin
       .from("order_cs_requests")
       .select(BASIC_CS_SELECT)
@@ -55,9 +61,8 @@ export async function GET(_request: Request, context: RouteContext) {
       .order("created_at", { ascending: false });
     csRequests = basicRows;
   } else {
-    csRequests = extendedRows;
+    csRequests = csExtended.data;
   }
-  // table may not exist until add_order_cs_requests.sql is run
 
   const csIds = (csRequests ?? []).map((r) => r.id as string).filter(Boolean);
   const attachmentsByCs = new Map<string, { id: string; file_url: string; file_name: string | null }[]>();
@@ -88,12 +93,7 @@ export async function GET(_request: Request, context: RouteContext) {
   });
 
   const shipping = parseShippingAddress(order.shipping_address);
-
-  const { data: statusHistories } = await admin
-    .from("order_status_histories")
-    .select("id, from_status, to_status, reason, created_at")
-    .eq("order_id", id)
-    .order("created_at", { ascending: false });
+  const statusHistories = historiesRes.data;
 
   return NextResponse.json({
     order: {

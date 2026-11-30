@@ -1,7 +1,5 @@
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
+import { createPublicClient } from "@/lib/supabase/public";
 import { AlbumDetailClient } from "@/components/music/AlbumDetailClient";
 import type { AlbumWithTracks } from "@/lib/albums";
 import { getAlbumArtistName } from "@/lib/albums";
@@ -12,15 +10,41 @@ interface PageProps {
   params: Promise<{ id: string }>;
 }
 
+export const revalidate = 60;
+
+const PUBLIC_TRACK_SELECT =
+  "id, album_id, track_order, title, description, audio_url, duration, is_title_track, digital_price_krw";
+
 export default async function AlbumDetailPage({ params }: PageProps) {
   const { id } = await params;
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
-  const { data: album } = await supabase
+  const albumPromise = supabase
     .from("albums")
-    .select("*, album_tracks(*)")
+    .select(
+      `id, title, artist_id, artist_name, description, cover_url, digital_price_krw, created_at, is_published, album_tracks(${PUBLIC_TRACK_SELECT})`,
+    )
     .eq("id", id)
-    .single();
+    .eq("is_published", true)
+    .maybeSingle();
+
+  const relatedPromise = supabase
+    .from("albums")
+    .select("id, title, artist_name, cover_url, is_published")
+    .neq("id", id)
+    .eq("is_published", true)
+    .order("created_at", { ascending: false })
+    .limit(4);
+
+  const merchPromise = searchSaleProductsPaged(supabase, { category: "cd", from: 0, to: 3 });
+  const supportersPromise = fetchPublicAlbumSupporters(supabase, id);
+
+  const [{ data: album }, relatedQuery, merch, supporters] = await Promise.all([
+    albumPromise,
+    relatedPromise,
+    merchPromise,
+    supportersPromise,
+  ]);
 
   if (!album || !album.album_tracks?.length) notFound();
 
@@ -36,52 +60,33 @@ export default async function AlbumDetailPage({ params }: PageProps) {
     album_tracks: album.album_tracks,
   };
 
-  let relatedAlbums: { id: string; title: string; artist: string; cover_url: string | null }[] = [];
-  const relatedQuery = await supabase
-    .from("albums")
-    .select("id, title, artist_name, cover_url, is_published")
-    .neq("id", id)
-    .eq("is_published", true)
-    .order("created_at", { ascending: false })
-    .limit(4);
-  const relatedRows =
-    relatedQuery.error
-      ? (
-          await supabase
-            .from("albums")
-            .select("id, title, artist_name, cover_url")
-            .neq("id", id)
-            .order("created_at", { ascending: false })
-            .limit(4)
-        ).data
-      : relatedQuery.data;
-  relatedAlbums = (relatedRows ?? []).map((row) => ({
+  let relatedRows: { id: string; title: string; artist_name: string | null; cover_url: string | null }[] =
+    relatedQuery.data ?? [];
+  if (relatedQuery.error) {
+    const fallback = await supabase
+      .from("albums")
+      .select("id, title, artist_name, cover_url")
+      .neq("id", id)
+      .order("created_at", { ascending: false })
+      .limit(4);
+    relatedRows = fallback.data ?? [];
+  }
+
+  const relatedAlbums = (relatedRows ?? []).map((row) => ({
     id: row.id,
     title: row.title,
     artist: getAlbumArtistName({ artist_name: row.artist_name }),
     cover_url: row.cover_url,
   }));
 
-  const merch = await searchSaleProductsPaged(supabase, {
-    category: "cd",
-    from: 0,
-    to: 3,
-  });
-
-  const supporters = await fetchPublicAlbumSupporters(supabase, id);
-
   return (
-    <>
-      <Header />
-      <main className="bg-[#050505]">
-        <AlbumDetailClient
-          album={albumData}
-          relatedAlbums={relatedAlbums}
-          relatedMerch={merch.data}
-          supporters={supporters}
-        />
-      </main>
-      <Footer />
-    </>
+    <main className="bg-[#050505]">
+      <AlbumDetailClient
+        album={albumData}
+        relatedAlbums={relatedAlbums}
+        relatedMerch={merch.data}
+        supporters={supporters}
+      />
+    </main>
   );
 }

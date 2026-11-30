@@ -1,6 +1,4 @@
 import { notFound } from "next/navigation";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import {
   ArtistDetailClient,
   type ArtistAlbumWithTracks,
@@ -9,13 +7,21 @@ import {
   type ArtistPublic,
 } from "@/components/music/ArtistDetailClient";
 import { CommerceAtmosphere } from "@/components/mypage/CommerceAtmosphere";
+import { publishDueAlbumsThrottled } from "@/lib/albumPublish";
 import { searchSaleProductsPaged } from "@/lib/productSearch";
 import { getProductImages, isSoldOut } from "@/lib/products";
 import { toIlikePattern } from "@/lib/search";
-import { createClient } from "@/lib/supabase/server";
-import { publishDueAlbums } from "@/lib/albumPublish";
+import { createPublicClient } from "@/lib/supabase/public";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
+
+const ARTIST_SELECT =
+  "id, name, name_en, agency, activity_type, debut_date, bio, image_url, genre, instagram_url, youtube_url, website_url";
+
+const TRACK_SELECT =
+  "album_tracks(id, album_id, track_order, title, audio_url, duration, is_title_track, digital_price_krw, description)";
+
+const ALBUM_SELECT = `id, title, cover_url, created_at, album_type, release_date, is_published, artist_name, ${TRACK_SELECT}`;
 
 interface ArtistDetailPageProps {
   params: Promise<{ id: string }>;
@@ -23,10 +29,12 @@ interface ArtistDetailPageProps {
 
 export default async function ArtistDetailPage({ params }: ArtistDetailPageProps) {
   const { id } = await params;
-  const supabase = await createClient();
-  await publishDueAlbums(supabase);
+  const supabase = createPublicClient();
 
-  const { data: artistRow } = await supabase.from("artists").select("*").eq("id", id).maybeSingle();
+  const [{ data: artistRow }] = await Promise.all([
+    supabase.from("artists").select(ARTIST_SELECT).eq("id", id).maybeSingle(),
+    publishDueAlbumsThrottled(),
+  ]);
   if (!artistRow) notFound();
 
   const artist: ArtistPublic = {
@@ -54,49 +62,49 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
     album_tracks?: ArtistAlbumWithTracks["album_tracks"];
   };
 
-  let albumRows: AlbumRow[] = [];
-  const published = await supabase
-    .from("albums")
-    .select("*, album_tracks(*)")
-    .eq("artist_id", id)
-    .eq("is_published", true)
-    .order("created_at", { ascending: false });
-
-  if (published.error) {
-    const fallback = await supabase
+  const albumsPromise = (async () => {
+    const published = await supabase
       .from("albums")
-      .select("*, album_tracks(*)")
+      .select(ALBUM_SELECT)
       .eq("artist_id", id)
+      .eq("is_published", true)
       .order("created_at", { ascending: false });
-    albumRows = (fallback.data ?? []) as AlbumRow[];
-  } else {
-    albumRows = (published.data ?? []) as AlbumRow[];
-  }
 
-  if (albumRows.length === 0 && artist.name) {
-    const byName = await supabase
-      .from("albums")
-      .select("*, album_tracks(*)")
-      .eq("artist_name", artist.name)
-      .order("created_at", { ascending: false });
-    albumRows = (byName.data ?? []) as AlbumRow[];
-  }
+    let albumRows = (published.data ?? []) as AlbumRow[];
+    if (published.error) {
+      const fallback = await supabase
+        .from("albums")
+        .select(ALBUM_SELECT)
+        .eq("artist_id", id)
+        .order("created_at", { ascending: false });
+      albumRows = (fallback.data ?? []) as AlbumRow[];
+    }
 
-  const albums: ArtistAlbumWithTracks[] = albumRows.map((row) => ({
-    id: row.id,
-    title: row.title,
-    cover_url: row.cover_url,
-    created_at: row.created_at,
-    album_type: row.album_type ?? null,
-    release_date: row.release_date ?? null,
-    album_tracks: [...(row.album_tracks ?? [])].sort(
-      (a, b) => a.track_order - b.track_order,
-    ),
-  }));
+    if (albumRows.length === 0 && artist.name) {
+      const byName = await supabase
+        .from("albums")
+        .select(ALBUM_SELECT)
+        .eq("artist_name", artist.name)
+        .eq("is_published", true)
+        .order("created_at", { ascending: false });
+      albumRows = (byName.data ?? []) as AlbumRow[];
+    }
 
-  // 관련 매거진 (#아티스트 태그 → 제목/요약에 아티스트명 포함)
-  let magazine: ArtistMagazineCard[] = [];
-  if (artist.name) {
+    return albumRows.map((row) => ({
+      id: row.id,
+      title: row.title,
+      cover_url: row.cover_url,
+      created_at: row.created_at,
+      album_type: row.album_type ?? null,
+      release_date: row.release_date ?? null,
+      album_tracks: [...(row.album_tracks ?? [])].sort(
+        (a, b) => a.track_order - b.track_order,
+      ),
+    })) as ArtistAlbumWithTracks[];
+  })();
+
+  const magazinePromise = (async (): Promise<ArtistMagazineCard[]> => {
+    if (!artist.name) return [];
     const pattern = toIlikePattern(artist.name);
     const mag = await supabase
       .from("magazine_posts")
@@ -105,29 +113,40 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
       .or(`title.ilike."${pattern}",excerpt.ilike."${pattern}"`)
       .order("published_at", { ascending: false })
       .limit(2);
-    if (!mag.error && mag.data) magazine = mag.data as ArtistMagazineCard[];
-  }
+    if (mag.error || !mag.data) return [];
+    return mag.data as ArtistMagazineCard[];
+  })();
 
-  // 관련 머천 (상품명에 아티스트명 포함)
-  let merch: ArtistMerchCard[] = [];
-  if (artist.name) {
-    const res = await searchSaleProductsPaged(supabase, { q: artist.name, from: 0, to: 1 });
-    merch = res.data.slice(0, 2).map((p) => ({
+  const merchPromise = (async (): Promise<ArtistMerchCard[]> => {
+    if (!artist.name) return [];
+    const res = await searchSaleProductsPaged(supabase, {
+      q: artist.name,
+      from: 0,
+      to: 1,
+    });
+    return res.data.slice(0, 2).map((p) => ({
       id: p.id,
       title: p.title,
       price_krw: p.price_krw,
       image: getProductImages(p)[0] ?? null,
       soldOut: isSoldOut(p),
     }));
-  }
+  })();
+
+  const [albums, magazine, merch] = await Promise.all([
+    albumsPromise,
+    magazinePromise,
+    merchPromise,
+  ]);
 
   return (
-    <>
-      <Header />
-      <CommerceAtmosphere>
-        <ArtistDetailClient artist={artist} albums={albums} magazine={magazine} merch={merch} />
-      </CommerceAtmosphere>
-      <Footer />
-    </>
+    <CommerceAtmosphere>
+      <ArtistDetailClient
+        artist={artist}
+        albums={albums}
+        magazine={magazine}
+        merch={merch}
+      />
+    </CommerceAtmosphere>
   );
 }

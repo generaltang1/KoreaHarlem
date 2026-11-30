@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { MagazineCard } from "@/components/magazine/MagazineCard";
 import { MagazineShell } from "@/components/magazine/MagazineShell";
 import { MagazineTagBar } from "@/components/magazine/MagazineTagBar";
@@ -9,7 +7,7 @@ import { collectTagCounts, filterByTag } from "@/lib/magazine";
 import { fetchPublishedMagazine } from "@/lib/magazineQueries";
 import { mag } from "@/lib/magazineTheme";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 const PER_PAGE = 12;
 
@@ -36,7 +34,6 @@ export default async function MagazineAllPage({
 
   return (
     <>
-      <Header />
       <MagazineShell>
         <div className="mx-auto max-w-[1280px] px-4 pb-24 pt-10 sm:px-8">
           <p className={`text-[12px] ${mag.muted}`}>떠돌이말 / 전체 기사</p>
@@ -108,7 +105,6 @@ export default async function MagazineAllPage({
           )}
         </div>
       </MagazineShell>
-      <Footer />
     </>
   );
 }

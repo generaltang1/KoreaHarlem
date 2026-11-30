@@ -43,7 +43,7 @@ export function DaumPostcodeButton({ onComplete, className }: DaumPostcodeButton
   return (
     <>
       <Script
-        src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"
+        src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"
         strategy="lazyOnload"
         onLoad={() => setReady(true)}
       />

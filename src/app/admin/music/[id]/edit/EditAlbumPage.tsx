@@ -96,7 +96,7 @@ export default function EditAlbumPage({ albumId }: EditAlbumPageProps) {
       let { data, error: fetchError } = await supabase
         .from("albums")
         .select(
-          "title, artist_id, artist_name, description, cover_url, digital_price_krw, album_type, release_date, is_published, scheduled_publish_at, album_tracks(*)",
+          "title, artist_id, artist_name, description, cover_url, digital_price_krw, album_type, release_date, is_published, scheduled_publish_at, album_tracks(id, title, description, audio_url, duration, track_number, track_order, digital_price_krw, is_title_track, download_wav_url, download_flac_url)",
         )
         .eq("id", albumId)
         .single();
@@ -104,7 +104,9 @@ export default function EditAlbumPage({ albumId }: EditAlbumPageProps) {
       if (fetchError && /album_type|scheduled_publish|is_published|release_date/i.test(fetchError.message)) {
         const retry = await supabase
           .from("albums")
-          .select("title, artist_id, artist_name, description, cover_url, digital_price_krw, album_tracks(*)")
+          .select(
+            "title, artist_id, artist_name, description, cover_url, digital_price_krw, album_tracks(id, title, description, audio_url, duration, track_number, track_order, digital_price_krw, is_title_track, download_wav_url, download_flac_url)",
+          )
           .eq("id", albumId)
           .single();
         data = retry.data as typeof data;
@@ -114,7 +116,9 @@ export default function EditAlbumPage({ albumId }: EditAlbumPageProps) {
       if (fetchError && /digital_price/i.test(fetchError.message)) {
         const retry = await supabase
           .from("albums")
-          .select("title, artist_id, artist_name, description, cover_url, album_tracks(*)")
+          .select(
+            "title, artist_id, artist_name, description, cover_url, album_tracks(id, title, description, audio_url, duration, track_number, track_order, is_title_track)",
+          )
           .eq("id", albumId)
           .single();
         data = retry.data as typeof data;

@@ -204,18 +204,23 @@ export function ClaimRequestForm({
         mimeType: string;
       }[];
 
+      const { resizeImageFile } = await import("@/lib/resizeImageFile");
+      const { mapPool } = await import("@/lib/uploadPool");
       const supabase = createClient();
-      for (let i = 0; i < uploads.length; i++) {
-        const slot = uploads[i];
-        const file = photos[i];
-        if (!file) continue;
-        const { error: upErr } = await supabase.storage
-          .from("cs-claims")
-          .uploadToSignedUrl(slot.path, slot.token, file, {
-            contentType: slot.mimeType || file.type || "image/jpeg",
-          });
-        if (upErr) throw new Error(upErr.message || "사진 업로드에 실패했습니다.");
-      }
+      await mapPool(
+        uploads.map((slot, i) => ({ slot, file: photos[i] })),
+        3,
+        async ({ slot, file }) => {
+          if (!file) return;
+          const prepared = await resizeImageFile(file, { maxEdge: 1600 });
+          const { error: upErr } = await supabase.storage
+            .from("cs-claims")
+            .uploadToSignedUrl(slot.path, slot.token, prepared, {
+              contentType: prepared.type || slot.mimeType || "image/jpeg",
+            });
+          if (upErr) throw new Error(upErr.message || "사진 업로드에 실패했습니다.");
+        },
+      );
 
       if (uploads.length > 0 && json.request?.id) {
         const fin = await fetch(`/api/orders/${orderId}/cs-request/${json.request.id}/attachments`, {

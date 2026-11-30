@@ -1,4 +1,5 @@
 "use client";
+import { SmartImage } from "@/components/ui/SmartImage";
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
@@ -480,12 +481,7 @@ export function AlbumDetailClient({
               <Link key={item.id} href={`/music/album/${item.id}`} className="group flex flex-col gap-2">
                 {item.cover_url ? (
                   <div className="relative aspect-square overflow-hidden bg-[#151515]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={item.cover_url}
-                      alt={item.title}
-                      className="h-full w-full object-cover transition group-hover:scale-105"
-                    />
+                    <SmartImage src={item.cover_url} alt={item.title} fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover transition group-hover:scale-105" />
                   </div>
                 ) : null}
                 <p className="line-clamp-2 text-[13px] font-bold group-hover:text-[#FBC201]">
@@ -504,12 +500,7 @@ export function AlbumDetailClient({
                 >
                   {image ? (
                     <div className="relative aspect-square overflow-hidden bg-[#151515]">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={image}
-                        alt={product.title}
-                        className="h-full w-full object-cover transition group-hover:scale-105"
-                      />
+                      <SmartImage src={image} alt={product.title} fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover transition group-hover:scale-105" />
                     </div>
                   ) : null}
                   <p className="line-clamp-2 text-[13px] font-bold group-hover:text-[#FBC201]">

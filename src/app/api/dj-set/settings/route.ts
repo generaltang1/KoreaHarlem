@@ -1,9 +1,19 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
+
+const CACHE_HEADERS = {
+  "Cache-Control": "public, s-maxage=30, stale-while-revalidate=120",
+};
+
+const FALLBACK = {
+  live_platform: "youtube",
+  live_url: null,
+  live_enabled: false,
+};
 
 export async function GET() {
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const { data, error } = await supabase
       .from("dj_set_settings")
       .select("live_platform, live_url, live_enabled")
@@ -12,28 +22,22 @@ export async function GET() {
 
     if (error) {
       return NextResponse.json(
-        {
-          settings: { live_platform: "youtube", live_url: null, live_enabled: false },
-          message: error.message,
-        },
-        { status: 200 },
+        { settings: FALLBACK, message: error.message },
+        { status: 200, headers: CACHE_HEADERS },
       );
     }
 
-    return NextResponse.json({
-      settings: data ?? {
-        live_platform: "youtube",
-        live_url: null,
-        live_enabled: false,
-      },
-    });
+    return NextResponse.json(
+      { settings: data ?? FALLBACK },
+      { headers: CACHE_HEADERS },
+    );
   } catch (err: unknown) {
     return NextResponse.json(
       {
-        settings: { live_platform: "youtube", live_url: null, live_enabled: false },
+        settings: FALLBACK,
         message: err instanceof Error ? err.message : "서버 오류",
       },
-      { status: 200 },
+      { status: 200, headers: CACHE_HEADERS },
     );
   }
 }

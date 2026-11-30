@@ -1,6 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
+import { createPublicClient } from "@/lib/supabase/public";
 import { AlbumGrid } from "@/components/music/AlbumGrid";
 import { Pagination } from "@/components/ui/Pagination";
 import { ListToolbar } from "@/components/ui/ListToolbar";
@@ -35,7 +33,7 @@ export default async function WorksPage({ searchParams }: WorksPageProps) {
   const pageSize = parsePageSize(sizeParam);
   const q = parseSearchQuery(qParam);
   const { from, to } = getRange(page, pageSize);
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
   if (category === "music") {
     const { data: albums, count } = await searchAlbumsPaged(supabase, {
@@ -58,7 +56,6 @@ export default async function WorksPage({ searchParams }: WorksPageProps) {
 
     return (
       <>
-        <Header />
         <main className="mx-auto max-w-7xl px-4 py-16 pb-28 md:px-6">
           <ListToolbar
             searchPlaceholder="아티스트명, 앨범제목, 곡제목 검색"
@@ -89,7 +86,6 @@ export default async function WorksPage({ searchParams }: WorksPageProps) {
             params={listParams({ pageSize, q, category: "music" })}
           />
         </main>
-        <Footer />
       </>
     );
   }
@@ -112,7 +108,6 @@ export default async function WorksPage({ searchParams }: WorksPageProps) {
 
   return (
     <>
-      <Header />
       <main className="mx-auto max-w-7xl px-4 py-16 pb-24 md:px-6">
         <Suspense fallback={null}>
           <div className="mb-6">
@@ -174,7 +169,6 @@ export default async function WorksPage({ searchParams }: WorksPageProps) {
           params={listParams({ pageSize, category })}
         />
       </main>
-      <Footer />
     </>
   );
 }

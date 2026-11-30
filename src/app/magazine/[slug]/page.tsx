@@ -1,22 +1,21 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { MagazineBlockRenderer } from "@/components/magazine/MagazineBlockRenderer";
 import { MagazineCard } from "@/components/magazine/MagazineCard";
 import { MagazineShell } from "@/components/magazine/MagazineShell";
 import { MagazineViewTracker } from "@/components/magazine/MagazineViewTracker";
-import { isCurrentUserAdmin } from "@/lib/auth/session";
+import { getCurrentUserAndAdmin } from "@/lib/auth/session";
 import { magazinePublicPath } from "@/lib/magazine";
 import { parseBlocks, parseRelatedLinks } from "@/lib/magazineBlocks";
 import { formatMagDate } from "@/lib/magazine";
 import {
   fetchMagazineBySlugOrId,
-  fetchPublishedMagazine,
+  fetchMagazineNeighbors,
 } from "@/lib/magazineQueries";
 import { mag } from "@/lib/magazineTheme";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 type RouteContext = { params: Promise<{ slug: string }> };
 
@@ -25,12 +24,11 @@ export default async function MagazineDetailPage({ params }: RouteContext) {
   const post = await fetchMagazineBySlugOrId(slug);
   if (!post) notFound();
 
-  const isAdmin = await isCurrentUserAdmin();
-  const all = await fetchPublishedMagazine(80);
-  const idx = all.findIndex((p) => p.id === post.id);
-  const prev = idx >= 0 ? all[idx + 1] ?? null : null;
-  const next = idx > 0 ? all[idx - 1] ?? null : null;
-  const related = all.filter((p) => p.id !== post.id).slice(0, 4);
+  const [{ isAdmin }, neighbors] = await Promise.all([
+    getCurrentUserAndAdmin(),
+    fetchMagazineNeighbors(post),
+  ]);
+  const { prev, next, related } = neighbors;
 
   const blocks = parseBlocks(post.content_blocks, post.content_html);
   const links = parseRelatedLinks(post.related_links);
@@ -39,7 +37,6 @@ export default async function MagazineDetailPage({ params }: RouteContext) {
 
   return (
     <>
-      <Header />
       <MagazineShell>
         <MagazineViewTracker slugOrId={key} />
         <div className="mx-auto max-w-[1280px] px-4 pb-24 pt-8 sm:px-8">
@@ -107,12 +104,16 @@ export default async function MagazineDetailPage({ params }: RouteContext) {
 
             {post.cover_url ? (
               <figure className="mt-10 overflow-hidden rounded-[8px]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={post.cover_url}
-                  alt=""
-                  className="aspect-[16/10] w-full object-cover"
-                />
+                <div className="relative aspect-[16/10] w-full">
+                  <Image
+                    src={post.cover_url}
+                    alt=""
+                    fill
+                    sizes="(max-width: 768px) 100vw, 760px"
+                    className="object-cover"
+                    priority
+                  />
+                </div>
                 {post.cover_credit ? (
                   <figcaption className={`mt-2 text-[11px] ${mag.tertiary}`}>
                     {post.cover_credit}
@@ -198,7 +199,6 @@ export default async function MagazineDetailPage({ params }: RouteContext) {
           </section>
         </div>
       </MagazineShell>
-      <Footer />
     </>
   );
 }

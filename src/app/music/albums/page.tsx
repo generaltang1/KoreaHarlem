@@ -1,49 +1,44 @@
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { AlbumsArchiveClient } from "@/components/music/AlbumsArchiveClient";
-import { createClient } from "@/lib/supabase/server";
-import { publishDueAlbums } from "@/lib/albumPublish";
+import { createPublicClient } from "@/lib/supabase/public";
+import { publishDueAlbumsThrottled } from "@/lib/albumPublish";
 import { mapAlbumRow, type MusicAlbumCard } from "@/lib/musicCatalog";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
+
+const TRACK_SELECT =
+  "album_tracks(id, album_id, track_order, title, audio_url, duration, is_title_track, digital_price_krw)";
+
+const SELECT = `id, title, artist_id, artist_name, description, cover_url, digital_price_krw, created_at, is_published, artists(name), ${TRACK_SELECT}`;
 
 export default async function MusicAlbumsPage() {
-  const supabase = await createClient();
-  await publishDueAlbums(supabase);
+  const supabase = createPublicClient();
 
-  const select =
-    "id, title, artist_id, artist_name, description, cover_url, digital_price_krw, created_at, is_published, scheduled_publish_at, artists(name), album_tracks(*)";
-
-  let rows: unknown[] | null = null;
-  const published = await supabase
-    .from("albums")
-    .select(select)
-    .eq("is_published", true)
-    .order("created_at", { ascending: false })
-    .limit(200);
-
-  if (published.error) {
-    const fallback = await supabase
+  const [published] = await Promise.all([
+    supabase
       .from("albums")
-      .select(
-        "id, title, artist_id, artist_name, description, cover_url, digital_price_krw, created_at, artists(name), album_tracks(*)",
-      )
+      .select(SELECT)
+      .eq("is_published", true)
       .order("created_at", { ascending: false })
-      .limit(200);
-    rows = fallback.data;
-  } else {
-    rows = published.data;
-  }
+      .limit(80),
+    publishDueAlbumsThrottled(),
+  ]);
+
+  const rows = published.error
+    ? (
+        await supabase
+          .from("albums")
+          .select(
+            `id, title, artist_id, artist_name, description, cover_url, created_at, artists(name), ${TRACK_SELECT}`,
+          )
+          .eq("is_published", true)
+          .order("created_at", { ascending: false })
+          .limit(80)
+      ).data
+    : published.data;
 
   const albums: MusicAlbumCard[] = (rows ?? []).map((row) =>
     mapAlbumRow(row as Parameters<typeof mapAlbumRow>[0]),
   );
 
-  return (
-    <>
-      <Header />
-      <AlbumsArchiveClient albums={albums} />
-      <Footer />
-    </>
-  );
+  return <AlbumsArchiveClient albums={albums} />;
 }

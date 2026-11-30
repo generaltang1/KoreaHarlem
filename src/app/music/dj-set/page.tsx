@@ -1,12 +1,10 @@
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import {
   DjSetArchiveClient,
   type DjArchiveTrack,
 } from "@/components/music/DjSetArchiveClient";
 import { createClient } from "@/lib/supabase/server";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 type DjRow = {
   id: string;
@@ -38,9 +36,7 @@ export default async function MusicDjSetPage() {
 
   return (
     <>
-      <Header />
       <DjSetArchiveClient tracks={tracks} />
-      <Footer />
     </>
   );
 }

@@ -18,11 +18,59 @@ export default async function MyPage() {
   if (!user) redirect("/login?next=/mypage");
 
   const provider = detectAuthProvider(user);
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("nickname")
-    .eq("id", user.id)
-    .maybeSingle();
+
+  const countStatus = (status: string | string[]) => {
+    let q = supabase
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id);
+    q = Array.isArray(status) ? q.in("status", status) : q.eq("status", status);
+    return q;
+  };
+
+  const [
+    { data: profile },
+    { data: recentOrders },
+    { count: pendingCount },
+    { count: paidCount },
+    { count: preparingCount },
+    { count: shippedCount },
+    { count: deliveredCount },
+    { count: cancelCount },
+    { count: refundedCount },
+    { count: musicCount },
+    { count: wishCount },
+    { data: csRows },
+  ] = await Promise.all([
+    supabase.from("profiles").select("nickname").eq("id", user.id).maybeSingle(),
+    supabase
+      .from("orders")
+      .select(
+        "id, order_number, status, total, currency, created_at, order_items(title, quantity, size, image_url, unit_price)",
+      )
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(5),
+    countStatus("pending"),
+    countStatus("paid"),
+    countStatus(["preparing", "ready"]),
+    countStatus("shipped"),
+    countStatus("delivered"),
+    countStatus("cancelled"),
+    countStatus("refunded"),
+    supabase
+      .from("music_entitlements")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id),
+    supabase
+      .from("wishlist_items")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id),
+    supabase
+      .from("order_cs_requests")
+      .select("request_type, orders!inner(user_id)")
+      .eq("orders.user_id", user.id),
+  ]);
 
   const displayName =
     profile?.nickname?.trim() ||
@@ -32,70 +80,26 @@ export default async function MyPage() {
     user.email?.split("@")[0] ||
     "회원";
 
-  const { data: orders } = await supabase
-    .from("orders")
-    .select(
-      "id, order_number, status, total, currency, created_at, order_items(title, quantity, size, image_url, unit_price)",
-    )
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false });
-
-  const allOrders = orders ?? [];
-  const countBy = (pred: (s: string) => boolean) =>
-    allOrders.filter((o) => pred(o.status)).length;
-
   const statusChips = [
-    { label: "결제 대기", count: countBy((s) => s === "pending") },
-    { label: "결제 완료", count: countBy((s) => s === "paid") },
-    { label: "배송 준비중", count: countBy((s) => s === "preparing" || s === "ready") },
-    { label: "배송 중", count: countBy((s) => s === "shipped") },
-    { label: "배송 완료", count: countBy((s) => s === "delivered") },
+    { label: "결제 대기", count: pendingCount ?? 0 },
+    { label: "결제 완료", count: paidCount ?? 0 },
+    { label: "배송 준비중", count: preparingCount ?? 0 },
+    { label: "배송 중", count: shippedCount ?? 0 },
+    { label: "배송 완료", count: deliveredCount ?? 0 },
   ];
 
-  const { count: cancelCount } = await supabase
-    .from("orders")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", user.id)
-    .eq("status", "cancelled");
-
-  const orderIds = allOrders.map((o) => o.id);
-  let csList: { request_type: string }[] = [];
-  if (orderIds.length > 0) {
-    const { data: csRows } = await supabase
-      .from("order_cs_requests")
-      .select("request_type")
-      .in("order_id", orderIds);
-    csList = csRows ?? [];
-  }
+  const csList = (csRows ?? []) as { request_type: string }[];
   const claimChips = [
     { label: "취소", count: cancelCount ?? 0 },
-    {
-      label: "교환",
-      count: csList.filter((r) => r.request_type === "exchange").length,
-    },
-    {
-      label: "반품",
-      count: csList.filter((r) => r.request_type === "return").length,
-    },
+    { label: "교환", count: csList.filter((r) => r.request_type === "exchange").length },
+    { label: "반품", count: csList.filter((r) => r.request_type === "return").length },
     {
       label: "환불",
-      count:
-        csList.filter((r) => r.request_type === "refund").length +
-        allOrders.filter((o) => o.status === "refunded").length,
+      count: csList.filter((r) => r.request_type === "refund").length + (refundedCount ?? 0),
     },
   ];
 
-  const recent = allOrders.slice(0, 5);
-
-  const { count: musicCount } = await supabase
-    .from("music_entitlements")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", user.id);
-
-  const { count: wishCount } = await supabase
-    .from("wishlist_items")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", user.id);
+  const recent = recentOrders ?? [];
 
   return (
     <MypageShell title="마이페이지">
@@ -170,7 +174,13 @@ export default async function MyPage() {
                   <div className="mt-3 flex gap-3">
                     <div className={`${mp.thumb} h-16 w-12`}>
                       {first?.image_url ? (
-                        <Image src={first.image_url} alt="" fill className="object-cover" />
+                        <Image
+                          src={first.image_url}
+                          alt=""
+                          fill
+                          sizes="48px"
+                          className="object-cover"
+                        />
                       ) : null}
                     </div>
                     <div className="min-w-0 flex-1">

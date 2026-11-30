@@ -3,8 +3,6 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { CommerceAtmosphere } from "@/components/mypage/CommerceAtmosphere";
 import { OrderDetailView, type OrderDetailData } from "@/components/commerce/OrderDetailView";
 import { useCart } from "@/context/CartContext";
@@ -14,7 +12,6 @@ import { mp } from "@/lib/mypageTheme";
 export default function CheckoutSuccessPage() {
   return (
     <>
-      <Header />
       <CommerceAtmosphere className="px-4 py-12 sm:px-8">
         <div className="mx-auto max-w-3xl">
           <Suspense fallback={<p className="text-sm text-neutral-500">결제 확인 중...</p>}>
@@ -22,7 +19,6 @@ export default function CheckoutSuccessPage() {
           </Suspense>
         </div>
       </CommerceAtmosphere>
-      <Footer />
     </>
   );
 }

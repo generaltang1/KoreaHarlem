@@ -71,15 +71,21 @@ export async function GET(request: Request) {
   const from = (page - 1) * perPage;
   const to = from + perPage - 1;
 
-  const isAdmin = await isCurrentUserAdmin();
-  const user = mine ? await getCurrentUser() : null;
+  const wantHidden = searchParams.get("includeHidden") === "1";
+  const [user, isAdmin] = await Promise.all([
+    mine || wantHidden ? getCurrentUser() : Promise.resolve(null),
+    wantHidden ? isCurrentUserAdmin() : Promise.resolve(false),
+  ]);
   if (mine && !user) {
     return NextResponse.json({ message: "로그인이 필요합니다." }, { status: 401 });
   }
 
-  let query = admin.from("think_posts").select("*", { count: "exact" });
+  const THINK_LIST_SELECT =
+    "id, title, user_id, author_nickname, is_notice, recommend_count, view_count, created_at, comment_count, is_hidden, flair";
 
-  const includeHidden = searchParams.get("includeHidden") === "1" && isAdmin;
+  let query = admin.from("think_posts").select(THINK_LIST_SELECT, { count: "exact" });
+
+  const includeHidden = wantHidden && isAdmin;
   // 내 글 목록은 본인 숨김 글도 표시
   if (!includeHidden && !mine) {
     query = query.or("is_hidden.is.null,is_hidden.eq.false");
@@ -102,7 +108,8 @@ export async function GET(request: Request) {
   }
 
   if (q) {
-    query = query.or(`title.ilike.%${q}%,content_html.ilike.%${q}%`);
+    // content_html 전체 스캔은 비용이 커서 제목만 검색
+    query = query.ilike("title", `%${q}%`);
   }
 
   // 정렬 (개념/공지 탭은 기존 규칙 유지, all+mine은 sort 적용)

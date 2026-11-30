@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
@@ -11,12 +12,17 @@ import { useCart } from "@/context/CartContext";
 import { CurrencySelector } from "@/components/commerce/CurrencySelector";
 import { DjSetBar } from "@/components/player/DjSetBar";
 import { useLoginModal } from "@/context/LoginModalContext";
+import {
+  AVATAR_UPDATED_EVENT,
+  UserAvatar,
+} from "@/components/ui/UserAvatar";
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const router = useRouter();
   const supabase = createClient();
   const { openCart, itemCount } = useCart();
@@ -24,39 +30,75 @@ export function Header() {
 
   useEffect(() => {
     const auth = supabase.auth;
+    let lastProfileUserId: string | null = null;
 
-    const loadUser = async () => {
-      const { data } = await auth.getUser();
-      setUser(data.user);
-      if (data.user) {
-        const { data: profile } = await supabase
+    const loadProfile = async (userId: string) => {
+      if (lastProfileUserId === userId) return;
+      lastProfileUserId = userId;
+      const withAvatar = await supabase
+        .from("profiles")
+        .select("role, avatar_url")
+        .eq("id", userId)
+        .maybeSingle();
+      if (withAvatar.error) {
+        const fallback = await supabase
           .from("profiles")
           .select("role")
-          .eq("id", data.user.id)
-          .single();
-        setIsAdmin(profile?.role === "admin");
+          .eq("id", userId)
+          .maybeSingle();
+        setIsAdmin(fallback.data?.role === "admin");
+        setAvatarUrl(null);
+        return;
+      }
+      setIsAdmin(withAvatar.data?.role === "admin");
+      setAvatarUrl(withAvatar.data?.avatar_url ?? null);
+    };
+
+    const loadUser = async () => {
+      // 로컬 세션 우선 (네트워크 왕복 생략)
+      const { data: sessionData } = await auth.getSession();
+      const sessionUser = sessionData.session?.user ?? null;
+      setUser(sessionUser);
+      if (sessionUser) {
+        await loadProfile(sessionUser.id);
+      } else {
+        setIsAdmin(false);
+        setAvatarUrl(null);
       }
     };
 
-    loadUser();
+    void loadUser();
 
     const {
       data: { subscription },
-    } = auth.onAuthStateChange(async (_event, session) => {
+    } = auth.onAuthStateChange(async (event, session) => {
       setUser(session?.user ?? null);
-      if (session?.user) {
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("role")
-          .eq("id", session.user.id)
-          .single();
-        setIsAdmin(profile?.role === "admin");
-      } else {
+      if (!session?.user) {
+        lastProfileUserId = null;
         setIsAdmin(false);
+        setAvatarUrl(null);
+        return;
       }
+      // 토큰 갱신만이면 프로필 재조회 생략
+      if (event === "TOKEN_REFRESHED" && lastProfileUserId === session.user.id) {
+        return;
+      }
+      if (event === "INITIAL_SESSION" && lastProfileUserId === session.user.id) {
+        return;
+      }
+      await loadProfile(session.user.id);
     });
 
-    return () => subscription.unsubscribe();
+    const onAvatar = (e: Event) => {
+      const detail = (e as CustomEvent<{ url: string | null }>).detail;
+      setAvatarUrl(detail?.url ?? null);
+    };
+    window.addEventListener(AVATAR_UPDATED_EVENT, onAvatar);
+
+    return () => {
+      subscription.unsubscribe();
+      window.removeEventListener(AVATAR_UPDATED_EVENT, onAvatar);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -90,12 +132,7 @@ export function Header() {
               className="group flex shrink-0 items-center"
               aria-label="koreaharlem 홈"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/logo-wordmark.png"
-                alt="koreaharlem"
-                className="h-7 w-auto object-contain transition-opacity group-hover:opacity-90 sm:h-8 md:h-9"
-              />
+              <Image src="/logo-wordmark.png" alt="koreaharlem" width={180} height={40} priority className="h-7 w-auto object-contain transition-opacity group-hover:opacity-90 sm:h-8 md:h-9" />
             </Link>
 
             <nav className="hidden items-center gap-5 md:flex lg:gap-7">
@@ -207,19 +244,21 @@ export function Header() {
             {user ? (
               <Link
                 href="/mypage"
-                className="ml-1 flex h-8 w-8 items-center justify-center rounded-full bg-[#FEE500] text-[11px] font-bold text-black"
+                className="ml-1 inline-flex rounded-full ring-1 ring-[rgba(244,241,234,0.18)] transition hover:opacity-90"
                 aria-label="My Page"
               >
-                {(user.email?.[0] ?? "U").toUpperCase()}
+                <UserAvatar src={avatarUrl} size={32} alt="마이페이지" />
               </Link>
             ) : (
               <button
                 type="button"
                 onClick={openLoginModal}
-                className="ml-1 h-8 w-8 rounded-full bg-[#FEE500] transition-opacity hover:opacity-90"
+                className="ml-1 inline-flex rounded-full ring-1 ring-[rgba(244,241,234,0.18)] transition hover:opacity-90"
                 aria-label="로그인"
                 title="로그인"
-              />
+              >
+                <UserAvatar size={32} alt="로그인" />
+              </button>
             )}
             {user && (
               <button

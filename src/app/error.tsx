@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { ErrorScreen } from "@/components/ui/ErrorScreen";
 
 export default function AppError({
@@ -18,7 +16,6 @@ export default function AppError({
 
   return (
     <>
-      <Header />
       <main>
         <ErrorScreen
           variant="500"
@@ -26,7 +23,6 @@ export default function AppError({
           onRetry={reset}
         />
       </main>
-      <Footer />
     </>
   );
 }

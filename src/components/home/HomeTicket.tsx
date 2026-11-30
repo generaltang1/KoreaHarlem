@@ -1,3 +1,4 @@
+import { SmartImage } from "@/components/ui/SmartImage";
 import Link from "next/link";
 import type { ProductWithImages } from "@/lib/products";
 import { getProductImages } from "@/lib/products";
@@ -61,11 +62,12 @@ export function HomeTicket({ ticket }: HomeTicketProps) {
         <div className="grid gap-0 overflow-hidden rounded-sm border border-neutral-800 lg:grid-cols-2">
           <div className="relative flex min-h-[320px] items-center justify-center bg-neutral-950 lg:min-h-full">
             {cover ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <SmartImage
                 src={cover}
                 alt={ticket.title}
-                className="h-auto max-h-[720px] w-full object-contain object-center"
+                fill
+                sizes="(max-width:1024px) 100vw, 50vw"
+                className="object-contain object-center"
               />
             ) : (
               <div className="flex h-full min-h-[320px] items-center justify-center text-neutral-600">

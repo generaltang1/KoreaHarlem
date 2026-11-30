@@ -1,16 +1,16 @@
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { MagazineHomeClient } from "@/components/magazine/MagazineHomeClient";
 import { MagazineShell } from "@/components/magazine/MagazineShell";
-import { isCurrentUserAdmin } from "@/lib/auth/session";
+import { getCurrentUserAndAdmin } from "@/lib/auth/session";
 import { collectTagCounts, type MagazineListItem } from "@/lib/magazine";
 import { fetchPublishedMagazine } from "@/lib/magazineQueries";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function MagazineMainPage() {
-  const posts = await fetchPublishedMagazine(80);
-  const isAdmin = await isCurrentUserAdmin();
+  const [posts, { isAdmin }] = await Promise.all([
+    fetchPublishedMagazine(80),
+    getCurrentUserAndAdmin(),
+  ]);
 
   const cover = posts.find((p) => p.is_cover_story) ?? null;
 
@@ -30,7 +30,6 @@ export default async function MagazineMainPage() {
 
   return (
     <>
-      <Header />
       <MagazineShell>
         <MagazineHomeClient
           cover={cover}
@@ -41,7 +40,6 @@ export default async function MagazineMainPage() {
           isAdmin={isAdmin}
         />
       </MagazineShell>
-      <Footer />
     </>
   );
 }

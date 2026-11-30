@@ -6,9 +6,10 @@ import { DjSetProvider } from "@/context/DjSetContext";
 import { CurrencyProvider } from "@/context/CurrencyContext";
 import { CartProvider } from "@/context/CartContext";
 import { LoginModalProvider } from "@/context/LoginModalContext";
-import { MusicPlayer } from "@/components/player/MusicPlayer";
-import { CartDrawer } from "@/components/commerce/CartDrawer";
-import { LoginModal } from "@/components/auth/LoginModal";
+import { SiteChrome } from "@/components/layout/SiteChrome";
+import { LazyMusicPlayer } from "@/components/player/LazyMusicPlayer";
+import { LazyCartDrawer } from "@/components/commerce/LazyCartDrawer";
+import { LazyLoginModal } from "@/components/auth/LazyLoginModal";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -20,16 +21,16 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-/** Figma Website F/G 시안 — 한글 Noto Sans KR + 영문 Archivo */
+/** Figma Website F/G 시안 — weight 축소로 폰트 다운로드 절감 (regular/bold) */
 const fSans = Noto_Sans_KR({
   variable: "--font-f-sans",
-  weight: ["400", "500", "700"],
+  weight: ["400", "700"],
   subsets: ["latin"],
 });
 
 const fDisplay = Archivo({
   variable: "--font-f-display",
-  weight: ["500", "700"],
+  weight: ["700"],
   subsets: ["latin"],
 });
 
@@ -54,10 +55,10 @@ export default function RootLayout({
             <LoginModalProvider>
               <PlayerProvider>
                 <DjSetProvider>
-                  {children}
-                  <MusicPlayer />
-                  <CartDrawer />
-                  <LoginModal />
+                  <SiteChrome>{children}</SiteChrome>
+                  <LazyMusicPlayer />
+                  <LazyCartDrawer />
+                  <LazyLoginModal />
                 </DjSetProvider>
               </PlayerProvider>
             </LoginModalProvider>

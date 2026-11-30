@@ -35,9 +35,11 @@ export async function GET(_request: Request, context: RouteContext) {
   }
 
   const { id } = await context.params;
+  const COMMENT_SELECT =
+    "id, post_id, user_id, author_nickname, author_ip, body, parent_id, created_at, is_hidden";
   const { data, error } = await admin
     .from("think_comments")
-    .select("*")
+    .select(COMMENT_SELECT)
     .eq("post_id", id)
     .order("created_at", { ascending: true });
 
@@ -49,11 +51,17 @@ export async function GET(_request: Request, context: RouteContext) {
           : "댓글을 불러오지 못했습니다.",
         comments: [],
       },
-      { status: error.message.includes("think_comments") ? 503 : 500 },
+      {
+        status: error.message.includes("think_comments") ? 503 : 500,
+        headers: { "Cache-Control": "public, s-maxage=10, stale-while-revalidate=60" },
+      },
     );
   }
 
-  return NextResponse.json({ comments: (data ?? []).map(withDisplay) });
+  return NextResponse.json(
+    { comments: (data ?? []).map(withDisplay) },
+    { headers: { "Cache-Control": "public, s-maxage=10, stale-while-revalidate=60" } },
+  );
 }
 
 export async function POST(request: Request, context: RouteContext) {

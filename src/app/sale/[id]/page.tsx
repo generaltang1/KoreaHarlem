@@ -1,7 +1,5 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { CommerceAtmosphere } from "@/components/mypage/CommerceAtmosphere";
 import { ProductDetailClient } from "@/components/commerce/ProductDetailClient";
 import { fetchProductDetail } from "@/lib/fetchProductDetail";
@@ -16,61 +14,71 @@ interface ProductDetailPageProps {
 export default async function ProductDetailPage({ params }: ProductDetailPageProps) {
   const { id } = await params;
   const supabase = await createClient();
-  const product = await fetchProductDetail(supabase, id);
+
+  const [product, authRes] = await Promise.all([
+    fetchProductDetail(supabase, id),
+    supabase.auth.getUser(),
+  ]);
 
   if (!product) notFound();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = authRes.data.user;
 
-  let wishlisted = false;
-  if (user) {
-    const { data: wish } = await supabase
-      .from("wishlist_items")
-      .select("id")
-      .eq("user_id", user.id)
-      .eq("product_id", id)
-      .maybeSingle();
-    wishlisted = !!wish;
-  }
+  const [wishRes, isAdmin, relatedRaw] = await Promise.all([
+    user
+      ? supabase
+          .from("wishlist_items")
+          .select("id")
+          .eq("user_id", user.id)
+          .eq("product_id", id)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
+    user ? isCurrentUserAdmin(user) : Promise.resolve(false),
+    supabase
+      .from("products")
+      .select(
+        "id, title, price_krw, stock, sizes, is_sale, is_published, created_at, category, subcategory, show_stock, product_images(url, sort_order), product_size_stock(size, stock)",
+      )
+      .eq("is_published", true)
+      .eq("category", product.category)
+      .neq("id", id)
+      .order("created_at", { ascending: false })
+      .limit(3),
+  ]);
 
-  const isAdmin = user ? await isCurrentUserAdmin() : false;
-
-  const { data: relatedRaw } = await supabase
-    .from("products")
-    .select("*, product_images(*)")
-    .eq("is_published", true)
-    .eq("category", product.category)
-    .neq("id", id)
-    .order("created_at", { ascending: false })
-    .limit(3);
-
-  const relatedRows = (relatedRaw ?? []) as ProductWithImages[];
-  const stockMaps = await fetchSizeStockMaps(
-    supabase,
-    relatedRows.map((p) => p.id),
-  );
-  const relatedProducts = relatedRows.map((p) => ({
-    ...p,
-    sizeStocks: stockMaps.get(p.id) ?? {},
-  }));
+  type RelatedRow = ProductWithImages & {
+    product_size_stock?: { size: string | null; stock: number }[] | null;
+  };
+  const relatedRows = (relatedRaw.data ?? []) as RelatedRow[];
+  const missingIds = relatedRows
+    .filter((p) => !(p.product_size_stock && p.product_size_stock.length > 0))
+    .map((p) => p.id);
+  const stockMaps =
+    missingIds.length > 0
+      ? await fetchSizeStockMaps(supabase, missingIds)
+      : new Map<string, Record<string, number>>();
+  const relatedProducts = relatedRows.map((p) => {
+    const embedded = Object.fromEntries(
+      (p.product_size_stock ?? []).map((s) => [s.size ?? "", s.stock]),
+    );
+    const { product_size_stock: _ps, ...rest } = p;
+    return {
+      ...rest,
+      sizeStocks: Object.keys(embedded).length > 0 ? embedded : stockMaps.get(p.id) ?? {},
+    };
+  });
 
   return (
-    <>
-      <Header />
-      <CommerceAtmosphere className="px-4 py-10 pb-24 sm:px-6">
-        <div className="mx-auto max-w-7xl">
-          <ProductDetailClient
-            product={product}
-            initialWishlisted={wishlisted}
-            isLoggedIn={!!user}
-            isAdmin={isAdmin}
-            relatedProducts={relatedProducts}
-          />
-        </div>
-      </CommerceAtmosphere>
-      <Footer />
-    </>
+    <CommerceAtmosphere className="px-4 py-10 pb-24 sm:px-6">
+      <div className="mx-auto max-w-7xl">
+        <ProductDetailClient
+          product={product}
+          initialWishlisted={!!wishRes.data}
+          isLoggedIn={!!user}
+          isAdmin={isAdmin}
+          relatedProducts={relatedProducts}
+        />
+      </div>
+    </CommerceAtmosphere>
   );
 }

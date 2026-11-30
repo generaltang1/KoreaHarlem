@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ThinkShell } from "@/components/think/ThinkShell";
 import { ThinkPostDetailView } from "@/components/think/ThinkPostDetailView";
 import { createServiceClient } from "@/lib/supabase/admin";
-import { getCurrentUser, isCurrentUserAdmin } from "@/lib/auth/session";
+import { getCurrentUserAndAdmin } from "@/lib/auth/session";
 import { formatThinkAuthorDisplay, type ThinkPostDetail } from "@/lib/think";
 import { mp } from "@/lib/mypageTheme";
 
@@ -11,16 +11,29 @@ interface PageProps {
   params: Promise<{ id: string }>;
 }
 
+const POST_SELECT =
+  "id, title, content_html, user_id, author_nickname, author_ip, is_notice, recommend_count, view_count, created_at, updated_at, comment_count, is_hidden, hidden_at, hidden_reason, flair";
+
 export default async function ThinkPostPage({ params }: PageProps) {
   const { id } = await params;
   const admin = createServiceClient();
   if (!admin) notFound();
 
-  const { data: post } = await admin.from("think_posts").select("*").eq("id", id).maybeSingle();
+  const [{ data: post }, { user, isAdmin }, attachmentsRes, youtubeRes] = await Promise.all([
+    admin.from("think_posts").select(POST_SELECT).eq("id", id).maybeSingle(),
+    getCurrentUserAndAdmin(),
+    admin
+      .from("think_post_attachments")
+      .select("id, post_id, file_url, file_name, mime_type, kind, sort_order, created_at")
+      .eq("post_id", id)
+      .order("sort_order"),
+    admin
+      .from("think_post_youtube")
+      .select("id, post_id, video_id, title, channel_title, thumbnail_url, sort_order, created_at")
+      .eq("post_id", id)
+      .order("sort_order"),
+  ]);
   if (!post) notFound();
-
-  const user = await getCurrentUser();
-  const isAdmin = await isCurrentUserAdmin();
 
   if (post.is_hidden && !isAdmin) {
     return (
@@ -40,17 +53,15 @@ export default async function ThinkPostPage({ params }: PageProps) {
     );
   }
 
-  await admin
+  const viewCount = (post.view_count ?? 0) + 1;
+  // 조회수 갱신은 응답을 막지 않음
+  void admin
     .from("think_posts")
-    .update({ view_count: (post.view_count ?? 0) + 1 })
+    .update({ view_count: viewCount })
     .eq("id", id);
 
-  const viewCount = (post.view_count ?? 0) + 1;
-
-  const [{ data: attachments }, { data: youtubeVideos }] = await Promise.all([
-    admin.from("think_post_attachments").select("*").eq("post_id", id).order("sort_order"),
-    admin.from("think_post_youtube").select("*").eq("post_id", id).order("sort_order"),
-  ]);
+  const attachments = attachmentsRes.data;
+  const youtubeVideos = youtubeRes.data;
 
   const detail: ThinkPostDetail = {
     ...post,

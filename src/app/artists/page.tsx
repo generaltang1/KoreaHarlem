@@ -1,8 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { createClient } from "@/lib/supabase/server";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
+import { createPublicClient } from "@/lib/supabase/public";
 import { CommerceAtmosphere } from "@/components/mypage/CommerceAtmosphere";
 import { Pagination } from "@/components/ui/Pagination";
 import { PageSizeSelect } from "@/components/ui/PageSizeSelect";
@@ -21,7 +19,7 @@ import { getProductImages, isSoldOut } from "@/lib/products";
 import { formatKrwPrice } from "@/lib/musicCatalog";
 import { Suspense } from "react";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 interface ArtistsPageProps {
   searchParams: Promise<{
@@ -145,7 +143,7 @@ export default async function ArtistsPage({ searchParams }: ArtistsPageProps) {
   const idx = parseIdx(idxParam);
   const { from, to } = getRange(page, pageSize);
 
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
   const [{ data: artists, count }, metaRes, pickRes, merch] = await Promise.all([
     searchArtistsPaged(supabase, {
@@ -154,6 +152,7 @@ export default async function ArtistsPage({ searchParams }: ArtistsPageProps) {
       to,
       genre,
       initial: idx,
+      select: "id, name, name_en, genre, image_url, created_at",
     }),
     supabase.from("artists").select("name, name_en, genre").limit(1000),
     supabase
@@ -202,7 +201,6 @@ export default async function ArtistsPage({ searchParams }: ArtistsPageProps) {
 
   return (
     <>
-      <Header />
       <CommerceAtmosphere>
         <div className="mx-auto w-full max-w-[1440px] px-4 pb-28 md:px-8 lg:px-12">
           {/* Section — Top Curatorial Banner / Intro Context */}
@@ -402,7 +400,7 @@ export default async function ArtistsPage({ searchParams }: ArtistsPageProps) {
                           <div className="relative size-9 shrink-0 overflow-hidden border border-[#262626] bg-[#f4f1ea] p-px">
                             {pick.image_url ? (
                               // eslint-disable-next-line @next/next/no-img-element
-                              <img src={pick.image_url} alt="" className="h-full w-full object-cover" />
+                              <Image src={pick.image_url} alt="" fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
                             ) : null}
                           </div>
                           <div className="min-w-0">
@@ -452,7 +450,7 @@ export default async function ArtistsPage({ searchParams }: ArtistsPageProps) {
                           <div className="relative size-14 shrink-0 overflow-hidden border border-[#262626] bg-[#f4f1ea] p-px">
                             {img ? (
                               // eslint-disable-next-line @next/next/no-img-element
-                              <img src={img} alt="" className="h-full w-full object-cover" />
+                              <Image src={img} alt="" fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
                             ) : null}
                           </div>
                           <div className="flex min-w-0 flex-1 flex-col">
@@ -491,7 +489,6 @@ export default async function ArtistsPage({ searchParams }: ArtistsPageProps) {
           </section>
         </div>
       </CommerceAtmosphere>
-      <Footer />
     </>
   );
 }
