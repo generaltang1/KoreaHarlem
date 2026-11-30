@@ -15,21 +15,22 @@
 |----|------|
 | **B SHOP · C Magazine · D THINK · E Music · F/G/H · I(바)** | **시안 입힘·배포됨** |
 | **A 홈** | **골격 적용** (Hero·5섹션·Footer·PC/모바일 순서) · **Figma `136:245` 픽셀·카피 QA 남음** |
-| **속도·쿼리** | **1차 완료** · `add_perf_indexes.sql` **실행함** · 신규 기능은 핸드오프 **성능 규칙** 필수 |
+| **속도·쿼리** | **1~2차 배포** · **3차 잔여 → [`속도개선.md` §10](./속도개선.md)** (iad1 리전 · THINK cache · comments 재fetch · edit prefetch) |
 | **I-06 풀스크린** | **대기** (Figma「디자인 필요」) |
-| **E 잔여** | Supported by **결제 자동등록·슬라이드 적용** · 장르칩 · LP/CD **실물 SKU** |
+| **E 잔여** | Supported by **결제 자동등록·슬라이드·SQL 실행함** · 장르칩 · LP/CD **실물 SKU** |
 
 ### 다음 할 일 (우선순)
 
-1. **A 홈 시안 QA 마감** — PC(A-01) · 모바일(A-02) · Figma [`136:245`](https://www.figma.com/design/QSVejPoCc8pcWHPKF9gwCc/Website?node-id=136-245)  
-2. (여유) **E 잔여** — 장르칩 · LP/CD 실물 SKU  
-3. **토스 심사** — 라이브 키·웹훅·결제 E2E·전자청약  
-4. I-06 풀스크린 — 시안 수령 후  
+1. **속도 3차** — [`속도개선.md` §10](./속도개선.md) 체크리스트 전부 (다른 PC는 **이 MD만** 보고 착수 가능)  
+2. **A 홈 시안 QA 마감** — PC(A-01) · 모바일(A-02) · Figma [`136:245`](https://www.figma.com/design/QSVejPoCc8pcWHPKF9gwCc/Website?node-id=136-245)  
+3. (여유) **E 잔여** — 장르칩 · LP/CD 실물 SKU  
+4. **토스 심사** — 라이브 키·웹훅·결제 E2E·전자청약  
+5. I-06 풀스크린 — 시안 수령 후  
 
 ### 신규 기능 구현 시 (필수)
 
-> `디자인작업완료.md` → **「성능·쿼리 필수 규칙」** + [`속도개선.md`](./속도개선.md)  
-> 공개 읽기=`createPublicClient` · `select("*")` 금지(목록) · `Promise.all` · `SmartImage`/업로드 리사이즈 · 무거운 UI `dynamic`  
+> `디자인작업완료.md` → **「성능·쿼리 필수 규칙」** + [`속도개선.md`](./속도개선.md) (**§10 잔여 포함**)  
+> 공개 읽기=`createPublicClient` · **공개 page에 서버 Auth 금지** · `select("*")` 금지(목록) · `Promise.all` · `SmartImage`/업로드 리사이즈 · 무거운 UI `dynamic`  
 > **사후 속도 패치에 의존하지 말 것.**
 
 ### 확정 규칙 (바꾸지 말 것)
