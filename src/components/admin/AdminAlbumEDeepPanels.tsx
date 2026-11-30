@@ -93,7 +93,7 @@ function AdminAlbumSupportersPanel({ albumId }: { albumId: string }) {
       <div>
         <p className={`text-[10px] uppercase tracking-widest ${admin.muted}`}>E-09 · Supported by</p>
         <p className={`mt-1 text-xs ${admin.muted}`}>
-          공개 닉네임·한 줄 코멘트(200자). 구매 체크 연동은 추후 · 지금은 Admin 수동 등록.
+          디지털 결제 시 구매자 닉네임 자동 등록. Admin 수동 추가·코멘트(200자)도 가능.
         </p>
       </div>
 

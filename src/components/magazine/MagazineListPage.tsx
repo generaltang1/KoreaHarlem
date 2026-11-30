@@ -1,7 +1,7 @@
 import Link from "next/link";
+import { MagazineAdminActions } from "@/components/magazine/MagazineAdminActions";
 import { MagazineCard } from "@/components/magazine/MagazineCard";
 import { MagazineShell } from "@/components/magazine/MagazineShell";
-import { isCurrentUserAdmin } from "@/lib/auth/session";
 import {
   magazineCategoryLabel,
   type MagazineCategory,
@@ -13,7 +13,6 @@ import { mag } from "@/lib/magazineTheme";
 export async function MagazineListPage({ category }: { category: MagazineCategory }) {
   const all = await fetchPublishedMagazine(80);
   const list = all.filter((p) => p.category === category) as MagazineListItem[];
-  const isAdmin = await isCurrentUserAdmin();
   const label = magazineCategoryLabel(category);
 
   return (
@@ -43,18 +42,7 @@ export async function MagazineListPage({ category }: { category: MagazineCategor
               >
                 전체 기사
               </Link>
-              {isAdmin ? (
-                <Link
-                  href={`/admin/magazine/new?category=${category}`}
-                  className={
-                    mag.yellowBtn +
-                    " !rounded-[2px] !px-4 !py-2.5 !text-[13px] !font-black"
-                  }
-                >
-                  <span className="mr-2 text-[10px] opacity-80">관리자 전용</span>
-                  글쓰기
-                </Link>
-              ) : null}
+              <MagazineAdminActions />
             </div>
           </div>
 

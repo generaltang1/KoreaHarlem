@@ -11,10 +11,10 @@ import type { AlbumWithTracks } from "@/lib/albums";
 import { getAlbumArtistName, isPricedForSale, mapAlbumToPlayerTracks } from "@/lib/albums";
 import { formatKrwPrice } from "@/lib/musicCatalog";
 import type { AlbumSupporterPublic } from "@/lib/musicSupporters";
-import { supporterInitials } from "@/lib/musicSupporters";
 import { music } from "@/lib/musicTheme";
 import type { ProductWithImages } from "@/lib/products";
 import { getProductImages } from "@/lib/products";
+import { SupportersAvatarRow } from "@/components/music/SupportersAvatarRow";
 
 type RelatedAlbum = {
   id: string;
@@ -418,50 +418,27 @@ export function AlbumDetailClient({
             <h2 className="mt-1 text-[22px] font-black tracking-[-0.4px]">Supported by</h2>
           </div>
           <p className="text-[12px] text-[#a8a49b]">
-            닉네임 공개에 동의한 서포터만 보여요.
+            디지털 음원을 구매한 서포터가 자동으로 표시돼요.
           </p>
-          {supporters.length === 0 ? (
-            <div className="mt-4 flex gap-3 overflow-x-auto pb-2">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[#262626] bg-[#151515] text-[10px] text-[#6e6b65]"
-                >
-                  —
-                </div>
-              ))}
-            </div>
-          ) : (
-            <>
-              <div className="mt-4 flex gap-3 overflow-x-auto pb-2">
-                {supporters.map((s) => (
-                  <div
-                    key={s.id}
-                    title={s.display_name}
-                    className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[#3d3d3d] bg-[#151515] font-mono text-[11px] font-bold text-[#FBC201]"
+          <SupportersAvatarRow supporters={supporters} />
+          {supporters.some((s) => s.comment?.trim()) ? (
+            <ul className="mt-5 space-y-2">
+              {supporters
+                .filter((s) => s.comment?.trim())
+                .slice(0, 8)
+                .map((s) => (
+                  <li
+                    key={`${s.id}-c`}
+                    className="rounded-[8px] border border-[#262626] bg-[#151515] px-3 py-2.5 text-[13px]"
                   >
-                    {supporterInitials(s.display_name)}
-                  </div>
+                    <span className="font-medium text-[#FBC201]">{s.display_name}</span>
+                    <span className="mt-1 block text-[#a8a49b]">{s.comment}</span>
+                  </li>
                 ))}
-              </div>
-              <ul className="mt-5 space-y-2">
-                {supporters
-                  .filter((s) => s.comment?.trim())
-                  .slice(0, 8)
-                  .map((s) => (
-                    <li
-                      key={`${s.id}-c`}
-                      className="rounded-[8px] border border-[#262626] bg-[#151515] px-3 py-2.5 text-[13px]"
-                    >
-                      <span className="font-medium text-[#FBC201]">{s.display_name}</span>
-                      <span className="mt-1 block text-[#a8a49b]">{s.comment}</span>
-                    </li>
-                  ))}
-              </ul>
-            </>
-          )}
+            </ul>
+          ) : null}
           <p className="mt-6 text-[11px] text-[#6e6b65]">
-            ※ 한 줄 코멘트는 200자 · 구매 시 공개 체크 연동은 추후
+            ※ 결제 완료 시 프로필 닉네임으로 등록 · 6명 초과 시 아바타가 자동 슬라이드 · Admin 코멘트(200자) 가능
           </p>
         </section>
 

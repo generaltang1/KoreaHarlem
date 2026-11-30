@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { MagazineAdminActions } from "@/components/magazine/MagazineAdminActions";
 import { MagazineBlockRenderer } from "@/components/magazine/MagazineBlockRenderer";
 import { MagazineCard } from "@/components/magazine/MagazineCard";
 import { MagazineShell } from "@/components/magazine/MagazineShell";
 import { MagazineViewTracker } from "@/components/magazine/MagazineViewTracker";
-import { getCurrentUserAndAdmin } from "@/lib/auth/session";
 import { magazinePublicPath } from "@/lib/magazine";
 import { parseBlocks, parseRelatedLinks } from "@/lib/magazineBlocks";
 import { formatMagDate } from "@/lib/magazine";
@@ -15,6 +15,7 @@ import {
 } from "@/lib/magazineQueries";
 import { mag } from "@/lib/magazineTheme";
 
+/** cookies()/Auth 없이 공개 데이터만 — ISR 유지 */
 export const revalidate = 60;
 
 type RouteContext = { params: Promise<{ slug: string }> };
@@ -24,11 +25,7 @@ export default async function MagazineDetailPage({ params }: RouteContext) {
   const post = await fetchMagazineBySlugOrId(slug);
   if (!post) notFound();
 
-  const [{ isAdmin }, neighbors] = await Promise.all([
-    getCurrentUserAndAdmin(),
-    fetchMagazineNeighbors(post),
-  ]);
-  const { prev, next, related } = neighbors;
+  const { prev, next, related } = await fetchMagazineNeighbors(post);
 
   const blocks = parseBlocks(post.content_blocks, post.content_html);
   const links = parseRelatedLinks(post.related_links);
@@ -52,22 +49,7 @@ export default async function MagazineDetailPage({ params }: RouteContext) {
               >
                 목록으로
               </Link>
-              {isAdmin ? (
-                <>
-                  <Link
-                    href={`/admin/magazine/${post.id}/edit`}
-                    className="rounded-[8px] border border-[rgba(244,241,234,0.12)] px-4 py-2 text-xs text-[#a8a49b]"
-                  >
-                    수정
-                  </Link>
-                  <Link
-                    href="/admin/magazine/new"
-                    className={`${mag.yellowBtn} !rounded-[8px] !px-4 !py-2 !text-xs`}
-                  >
-                    새 글 쓰기
-                  </Link>
-                </>
-              ) : null}
+              <MagazineAdminActions postId={post.id} />
             </div>
           </div>
 

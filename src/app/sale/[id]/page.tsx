@@ -1,11 +1,13 @@
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
 import { CommerceAtmosphere } from "@/components/mypage/CommerceAtmosphere";
 import { ProductDetailClient } from "@/components/commerce/ProductDetailClient";
 import { fetchProductDetail } from "@/lib/fetchProductDetail";
-import { isCurrentUserAdmin } from "@/lib/auth/session";
 import { fetchSizeStockMaps } from "@/lib/productSizeStock";
+import { createPublicClient } from "@/lib/supabase/public";
 import type { ProductWithImages } from "@/lib/products";
+
+/** 공개 PDP — cookies()/Auth 금지 → ISR 가능 */
+export const revalidate = 60;
 
 interface ProductDetailPageProps {
   params: Promise<{ id: string }>;
@@ -13,38 +15,21 @@ interface ProductDetailPageProps {
 
 export default async function ProductDetailPage({ params }: ProductDetailPageProps) {
   const { id } = await params;
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
-  const [product, authRes] = await Promise.all([
-    fetchProductDetail(supabase, id),
-    supabase.auth.getUser(),
-  ]);
-
+  const product = await fetchProductDetail(supabase, id);
   if (!product) notFound();
 
-  const user = authRes.data.user;
-
-  const [wishRes, isAdmin, relatedRaw] = await Promise.all([
-    user
-      ? supabase
-          .from("wishlist_items")
-          .select("id")
-          .eq("user_id", user.id)
-          .eq("product_id", id)
-          .maybeSingle()
-      : Promise.resolve({ data: null }),
-    user ? isCurrentUserAdmin(user) : Promise.resolve(false),
-    supabase
-      .from("products")
-      .select(
-        "id, title, price_krw, stock, sizes, is_sale, is_published, created_at, category, subcategory, show_stock, product_images(url, sort_order), product_size_stock(size, stock)",
-      )
-      .eq("is_published", true)
-      .eq("category", product.category)
-      .neq("id", id)
-      .order("created_at", { ascending: false })
-      .limit(3),
-  ]);
+  const relatedRaw = await supabase
+    .from("products")
+    .select(
+      "id, title, price_krw, stock, sizes, is_sale, is_published, created_at, category, subcategory, show_stock, product_images(url, sort_order), product_size_stock(size, stock)",
+    )
+    .eq("is_published", true)
+    .eq("category", product.category)
+    .neq("id", id)
+    .order("created_at", { ascending: false })
+    .limit(3);
 
   type RelatedRow = ProductWithImages & {
     product_size_stock?: { size: string | null; stock: number }[] | null;
@@ -73,9 +58,6 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
       <div className="mx-auto max-w-7xl">
         <ProductDetailClient
           product={product}
-          initialWishlisted={!!wishRes.data}
-          isLoggedIn={!!user}
-          isAdmin={isAdmin}
           relatedProducts={relatedProducts}
         />
       </div>

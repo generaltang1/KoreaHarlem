@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { grantMusicEntitlementsForOrder } from "@/lib/musicEntitlements";
+import { grantAlbumSupportersForOrder } from "@/lib/musicSupporters";
 import { getTossSecretKey } from "@/lib/toss";
 
 export async function POST(request: Request) {
@@ -48,17 +49,20 @@ export async function POST(request: Request) {
       );
     }
 
-    await supabase
-      .from("orders")
-      .update({
-        status: "paid",
-        toss_payment_key: paymentKey,
-      })
-      .eq("toss_order_id", orderId);
-
     const grantClient = createServiceClient();
+    const paidUpdate = {
+      status: "paid" as const,
+      toss_payment_key: paymentKey,
+    };
+    if (grantClient && order?.id) {
+      await grantClient.from("orders").update(paidUpdate).eq("id", order.id);
+    } else {
+      await supabase.from("orders").update(paidUpdate).eq("toss_order_id", orderId);
+    }
+
     if (grantClient && order?.id) {
       await grantMusicEntitlementsForOrder(grantClient, order.id);
+      await grantAlbumSupportersForOrder(grantClient, order.id);
     }
 
     let items: { title: string; size: string | null; quantity: number; unit_price: number; currency: string; image_url: string | null }[] = [];

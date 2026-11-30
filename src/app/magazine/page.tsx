@@ -1,21 +1,17 @@
 import { MagazineHomeClient } from "@/components/magazine/MagazineHomeClient";
 import { MagazineShell } from "@/components/magazine/MagazineShell";
-import { getCurrentUserAndAdmin } from "@/lib/auth/session";
 import { collectTagCounts, type MagazineListItem } from "@/lib/magazine";
 import { fetchPublishedMagazine } from "@/lib/magazineQueries";
 
+/** cookies()/Auth 없이 공개 데이터만 — ISR 유지 */
 export const revalidate = 60;
 
 export default async function MagazineMainPage() {
-  const [posts, { isAdmin }] = await Promise.all([
-    fetchPublishedMagazine(80),
-    getCurrentUserAndAdmin(),
-  ]);
+  const posts = await fetchPublishedMagazine(80);
 
   const cover = posts.find((p) => p.is_cover_story) ?? null;
 
-  const featured =
-    posts.find((p) => p.id !== cover?.id) ?? null;
+  const featured = posts.find((p) => p.id !== cover?.id) ?? null;
 
   const mostRead = [...posts]
     .sort((a, b) => (b.view_count ?? 0) - (a.view_count ?? 0))
@@ -37,7 +33,6 @@ export default async function MagazineMainPage() {
           mostRead={mostRead}
           latest={latestGrid.length ? latestGrid : posts}
           tags={tags}
-          isAdmin={isAdmin}
         />
       </MagazineShell>
     </>

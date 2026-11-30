@@ -22,6 +22,8 @@ interface SalePageProps {
   }>;
 }
 
+export const revalidate = 60;
+
 export default async function SalePage({ searchParams }: SalePageProps) {
   const { page: pageParam, size: sizeParam, q: qParam, category: categoryParam, sub: subParam } =
     await searchParams;

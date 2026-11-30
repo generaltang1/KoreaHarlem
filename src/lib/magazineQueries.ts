@@ -34,7 +34,7 @@ export async function fetchMagazineBySlugOrId(
 ): Promise<MagazinePost | null> {
   const supabase = createPublicClient();
   const decoded = decodeURIComponent(key);
-  void ensureMagazinePublished();
+  // 예약 발행 승격은 목록 경로에서 throttled — 상세 TTFB에 묶지 않음
 
   const uuidLike =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(

@@ -4,64 +4,39 @@ import { getCurrentUser, isCurrentUserBlocked } from "@/lib/auth/session";
 import { getClientIp } from "@/lib/requestIp";
 import {
   THINK_MAX_GUEST_NICKNAME,
-  formatThinkAuthorDisplay,
   getMemberNickname,
   normalizeGuestNickname,
 } from "@/lib/think";
+import {
+  fetchThinkCommentsForPost,
+  mapThinkCommentDisplay,
+} from "@/lib/thinkComments";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
 const THINK_MAX_COMMENT_LENGTH = 2000;
 
-function withDisplay<T extends {
-  user_id: string | null;
-  author_nickname: string;
-  author_ip: string;
-}>(c: T) {
-  return {
-    ...c,
-    author_display: formatThinkAuthorDisplay({
-      user_id: c.user_id,
-      author_nickname: c.author_nickname,
-      author_ip: c.author_ip,
-    }),
-  };
-}
-
 export async function GET(_request: Request, context: RouteContext) {
-  const admin = createServiceClient();
-  if (!admin) {
-    return NextResponse.json({ message: "SUPABASE_SERVICE_ROLE_KEY가 필요합니다." }, { status: 503 });
-  }
+  try {
+    const admin = createServiceClient();
+    if (!admin) {
+      return NextResponse.json({ message: "SUPABASE_SERVICE_ROLE_KEY가 필요합니다." }, { status: 503 });
+    }
 
-  const { id } = await context.params;
-  const COMMENT_SELECT =
-    "id, post_id, user_id, author_nickname, author_ip, body, parent_id, created_at, is_hidden";
-  const { data, error } = await admin
-    .from("think_comments")
-    .select(COMMENT_SELECT)
-    .eq("post_id", id)
-    .order("created_at", { ascending: true });
+    const { id } = await context.params;
+    const comments = await fetchThinkCommentsForPost(admin, id);
 
-  if (error) {
     return NextResponse.json(
-      {
-        message: error.message.includes("think_comments")
-          ? "think_comments 테이블이 없습니다. supabase/add_think_comments.sql을 실행하세요."
-          : "댓글을 불러오지 못했습니다.",
-        comments: [],
-      },
-      {
-        status: error.message.includes("think_comments") ? 503 : 500,
-        headers: { "Cache-Control": "public, s-maxage=10, stale-while-revalidate=60" },
-      },
+      { comments },
+      { headers: { "Cache-Control": "public, s-maxage=10, stale-while-revalidate=60" } },
+    );
+  } catch (err: unknown) {
+    console.error("[think comments GET]", err);
+    return NextResponse.json(
+      { comments: [], message: "댓글을 불러오지 못했습니다." },
+      { status: 500 },
     );
   }
-
-  return NextResponse.json(
-    { comments: (data ?? []).map(withDisplay) },
-    { headers: { "Cache-Control": "public, s-maxage=10, stale-while-revalidate=60" } },
-  );
 }
 
 export async function POST(request: Request, context: RouteContext) {
@@ -152,5 +127,10 @@ export async function POST(request: Request, context: RouteContext) {
     );
   }
 
-  return NextResponse.json({ comment: withDisplay(comment) });
+  return NextResponse.json({
+    comment: mapThinkCommentDisplay({
+      ...comment,
+      author_ip: comment.author_ip ?? "",
+    }),
+  });
 }

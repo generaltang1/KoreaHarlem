@@ -6,7 +6,7 @@ import { HomeThinkSticky } from "@/components/home/HomeThinkSticky";
 import { HomeCollection } from "@/components/home/HomeCollection";
 import { HomeStore } from "@/components/home/HomeStore";
 import { createPublicClient } from "@/lib/supabase/public";
-import { createServiceClient } from "@/lib/supabase/admin";
+import { createServiceClient } from "@/lib/supabase/service";
 import { formatThinkAuthorDisplay, type ThinkPostListItem } from "@/lib/think";
 import type { ProductWithImages } from "@/lib/products";
 import { isSoldOut } from "@/lib/products";

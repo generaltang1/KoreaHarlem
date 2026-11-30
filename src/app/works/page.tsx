@@ -27,6 +27,8 @@ interface WorksPageProps {
   searchParams: Promise<{ category?: string; page?: string; size?: string; q?: string }>;
 }
 
+export const revalidate = 60;
+
 export default async function WorksPage({ searchParams }: WorksPageProps) {
   const { category, page: pageParam, size: sizeParam, q: qParam } = await searchParams;
   const page = parsePage(pageParam);

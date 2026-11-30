@@ -3,6 +3,7 @@ import { SmartImage } from "@/components/ui/SmartImage";
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { MagazineAdminActions } from "@/components/magazine/MagazineAdminActions";
 import { MagazineCard } from "@/components/magazine/MagazineCard";
 import { MagazineTagBar } from "@/components/magazine/MagazineTagBar";
 import {
@@ -20,14 +21,12 @@ export function MagazineHomeClient({
   mostRead,
   latest,
   tags,
-  isAdmin,
 }: {
   cover: MagazineListItem | null;
   featured: MagazineListItem | null;
   mostRead: MagazineListItem[];
   latest: MagazineListItem[];
   tags: { tag: string; count: number }[];
-  isAdmin: boolean;
 }) {
   const [visible, setVisible] = useState(INITIAL_LATEST);
   const shown = useMemo(() => latest.slice(0, visible), [latest, visible]);
@@ -93,11 +92,13 @@ export function MagazineHomeClient({
         </div>
       )}
 
-      <div className="mb-10">
-        <MagazineTagBar
-          tags={tags}
-          writeHref={isAdmin ? "/admin/magazine/new" : null}
-        />
+      <div className="mb-10 flex flex-wrap items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <MagazineTagBar tags={tags} />
+        </div>
+        <div className="ml-auto flex shrink-0 flex-wrap gap-2">
+          <MagazineAdminActions />
+        </div>
       </div>
 
       <div className="mb-14 grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

@@ -11,8 +11,10 @@ export function getClientIp(request: Request): string {
 }
 
 /** 비회원 표시용 IP 마스킹 — (110.98) 형식 */
-export function maskIpForDisplay(ip: string): string {
+export function maskIpForDisplay(ip: string | null | undefined): string {
+  if (!ip) return "(??.??)";
   const ipv4 = ip.trim();
+  if (!ipv4) return "(??.??)";
   const parts = ipv4.split(".");
   if (parts.length === 4 && parts.every((p) => /^\d{1,3}$/.test(p))) {
     return `(${parts[0]}.${parts[1]})`;

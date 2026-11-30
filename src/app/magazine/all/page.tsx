@@ -1,8 +1,8 @@
 import Link from "next/link";
+import { MagazineAdminActions } from "@/components/magazine/MagazineAdminActions";
 import { MagazineCard } from "@/components/magazine/MagazineCard";
 import { MagazineShell } from "@/components/magazine/MagazineShell";
 import { MagazineTagBar } from "@/components/magazine/MagazineTagBar";
-import { isCurrentUserAdmin } from "@/lib/auth/session";
 import { collectTagCounts, filterByTag } from "@/lib/magazine";
 import { fetchPublishedMagazine } from "@/lib/magazineQueries";
 import { mag } from "@/lib/magazineTheme";
@@ -28,7 +28,6 @@ export default async function MagazineAllPage({
   const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const safePage = Math.min(page, totalPages);
   const slice = filtered.slice((safePage - 1) * PER_PAGE, safePage * PER_PAGE);
-  const isAdmin = await isCurrentUserAdmin();
 
   const title = tag ?? "전체 기사";
 
@@ -46,15 +45,7 @@ export default async function MagazineAllPage({
                 </span>
               </h1>
             </div>
-            {isAdmin ? (
-              <Link
-                href="/admin/magazine/new"
-                className={`${mag.yellowBtn} !rounded-[2px] !px-4 !py-2.5 !text-[13px] !font-black`}
-              >
-                <span className="mr-2 text-[10px] opacity-80">관리자 전용</span>
-                글쓰기
-              </Link>
-            ) : null}
+            <MagazineAdminActions />
           </div>
 
           <div className="mt-8">

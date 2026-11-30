@@ -2,10 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ThinkShell } from "@/components/think/ThinkShell";
 import { ThinkPostDetailView } from "@/components/think/ThinkPostDetailView";
-import { createServiceClient } from "@/lib/supabase/admin";
-import { getCurrentUserAndAdmin } from "@/lib/auth/session";
+import { createServiceClient } from "@/lib/supabase/service";
 import { formatThinkAuthorDisplay, type ThinkPostDetail } from "@/lib/think";
+import { fetchThinkCommentsForPost } from "@/lib/thinkComments";
 import { mp } from "@/lib/mypageTheme";
+
+/** 공개 상세 — 서버 Auth/cookies 금지 (수정·로그인은 클라이언트) */
+export const revalidate = 60;
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -19,9 +22,8 @@ export default async function ThinkPostPage({ params }: PageProps) {
   const admin = createServiceClient();
   if (!admin) notFound();
 
-  const [{ data: post }, { user, isAdmin }, attachmentsRes, youtubeRes] = await Promise.all([
+  const [{ data: post }, attachmentsRes, youtubeRes, comments] = await Promise.all([
     admin.from("think_posts").select(POST_SELECT).eq("id", id).maybeSingle(),
-    getCurrentUserAndAdmin(),
     admin
       .from("think_post_attachments")
       .select("id, post_id, file_url, file_name, mime_type, kind, sort_order, created_at")
@@ -32,10 +34,11 @@ export default async function ThinkPostPage({ params }: PageProps) {
       .select("id, post_id, video_id, title, channel_title, thumbnail_url, sort_order, created_at")
       .eq("post_id", id)
       .order("sort_order"),
+    fetchThinkCommentsForPost(admin, id),
   ]);
   if (!post) notFound();
 
-  if (post.is_hidden && !isAdmin) {
+  if (post.is_hidden) {
     return (
       <ThinkShell maxWidthClass="max-w-lg">
         <div className={`${mp.card} p-8 text-center`}>
@@ -43,7 +46,6 @@ export default async function ThinkPostPage({ params }: PageProps) {
           <h1 className="mt-2 text-xl font-bold text-[#f4f1ea]">숨겨진 글입니다</h1>
           <p className={`mt-3 text-sm ${mp.muted}`}>
             운영 정책에 따라 이 게시글은 공개되지 않습니다.
-            {post.hidden_reason ? ` (${post.hidden_reason})` : ""}
           </p>
           <Link href="/think" className={`${mp.creamBtn} mt-8`}>
             목록으로
@@ -54,34 +56,23 @@ export default async function ThinkPostPage({ params }: PageProps) {
   }
 
   const viewCount = (post.view_count ?? 0) + 1;
-  // 조회수 갱신은 응답을 막지 않음
-  void admin
-    .from("think_posts")
-    .update({ view_count: viewCount })
-    .eq("id", id);
-
-  const attachments = attachmentsRes.data;
-  const youtubeVideos = youtubeRes.data;
+  void admin.from("think_posts").update({ view_count: viewCount }).eq("id", id);
 
   const detail: ThinkPostDetail = {
     ...post,
     view_count: viewCount,
     author_display: formatThinkAuthorDisplay(post),
-    attachments: attachments ?? [],
-    youtube_videos: youtubeVideos ?? [],
+    attachments: attachmentsRes.data ?? [],
+    youtube_videos: youtubeRes.data ?? [],
   };
-
-  const canEdit = Boolean(user && (isAdmin || post.user_id === user.id));
 
   return (
     <ThinkShell maxWidthClass="max-w-3xl">
-      {post.is_hidden && isAdmin ? (
-        <p className="mb-4 rounded-[8px] border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
-          관리자 보기 · 이 글은 숨김 상태입니다
-          {post.hidden_reason ? ` — ${post.hidden_reason}` : ""}
-        </p>
-      ) : null}
-      <ThinkPostDetailView initialPost={detail} isLoggedIn={!!user} canEdit={canEdit} />
+      <ThinkPostDetailView
+        initialPost={detail}
+        initialComments={comments}
+        authorUserId={post.user_id}
+      />
     </ThinkShell>
   );
 }

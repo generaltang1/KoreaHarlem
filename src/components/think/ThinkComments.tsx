@@ -8,6 +8,8 @@ import { mp } from "@/lib/mypageTheme";
 type ThinkCommentsProps = {
   postId: string;
   isLoggedIn: boolean;
+  /** 서버에서 이미 불러온 경우 초기 fetch 생략 */
+  initialComments?: ThinkComment[];
   onCountChange?: (count: number) => void;
 };
 
@@ -16,9 +18,14 @@ type Thread = {
   replies: ThinkComment[];
 };
 
-export function ThinkComments({ postId, isLoggedIn, onCountChange }: ThinkCommentsProps) {
-  const [comments, setComments] = useState<ThinkComment[]>([]);
-  const [loading, setLoading] = useState(true);
+export function ThinkComments({
+  postId,
+  isLoggedIn,
+  initialComments,
+  onCountChange,
+}: ThinkCommentsProps) {
+  const [comments, setComments] = useState<ThinkComment[]>(initialComments ?? []);
+  const [loading, setLoading] = useState(initialComments === undefined);
   const [body, setBody] = useState("");
   const [guestNickname, setGuestNickname] = useState("ㅇㅇ");
   const [submitting, setSubmitting] = useState(false);
@@ -47,6 +54,12 @@ export function ThinkComments({ postId, isLoggedIn, onCountChange }: ThinkCommen
   }, [comments]);
 
   useEffect(() => {
+    if (initialComments !== undefined) {
+      setComments(initialComments);
+      setLoading(false);
+      onCountChange?.(initialComments.length);
+      return;
+    }
     let cancelled = false;
     (async () => {
       setLoading(true);
@@ -66,7 +79,7 @@ export function ThinkComments({ postId, isLoggedIn, onCountChange }: ThinkCommen
     return () => {
       cancelled = true;
     };
-  }, [postId, onCountChange]);
+  }, [postId, initialComments, onCountChange]);
 
   const appendComment = (comment: ThinkComment) => {
     setComments((prev) => {

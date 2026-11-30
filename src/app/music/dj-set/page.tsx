@@ -2,7 +2,7 @@ import {
   DjSetArchiveClient,
   type DjArchiveTrack,
 } from "@/components/music/DjSetArchiveClient";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 
 export const revalidate = 60;
 
@@ -16,7 +16,7 @@ type DjRow = {
 };
 
 export default async function MusicDjSetPage() {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data } = await supabase
     .from("dj_set_tracks")
     .select("id, title, artist, cover_url, audio_url, sort_order")
@@ -34,9 +34,5 @@ export default async function MusicDjSetPage() {
     sort_order: row.sort_order,
   }));
 
-  return (
-    <>
-      <DjSetArchiveClient tracks={tracks} />
-    </>
-  );
+  return <DjSetArchiveClient tracks={tracks} />;
 }

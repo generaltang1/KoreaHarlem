@@ -62,8 +62,12 @@ export async function isCurrentUserBlocked(user?: User | null): Promise<boolean>
   return Boolean(profile?.is_blocked);
 }
 
-/** 페이지에서 자주 쓰는 조합 — auth 왕복 1회 */
+/** 페이지에서 자주 쓰는 조합 — auth+프로필 왕복 최소화 (profile이 user를 cache로 재사용) */
 export async function getCurrentUserAndAdmin() {
-  const [user, profile] = await Promise.all([getCurrentUser(), getCurrentProfile()]);
-  return { user, isAdmin: profile?.role === "admin" };
+  const profile = await getCurrentProfile();
+  if (!profile) {
+    return { user: null, isAdmin: false };
+  }
+  const user = await getCurrentUser();
+  return { user, isAdmin: profile.role === "admin" };
 }

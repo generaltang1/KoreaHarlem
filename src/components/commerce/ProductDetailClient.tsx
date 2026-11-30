@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -12,6 +12,7 @@ import { calcShippingFee, formatShippingLabel } from "@/lib/shipping";
 import { useCart } from "@/context/CartContext";
 import { useCurrency } from "@/context/CurrencyContext";
 import { createClient } from "@/lib/supabase/client";
+import { useAuthFlags } from "@/hooks/useAuthFlags";
 import dynamic from "next/dynamic";
 import { ProductImageZoom } from "@/components/commerce/ProductImageZoom";
 import { ProductPolicyNotice } from "@/components/commerce/ProductPolicyNotice";
@@ -47,9 +48,8 @@ type TicketTab = "event" | "lineup" | "map" | "refund";
 
 interface ProductDetailClientProps {
   product: ProductDetail;
-  initialWishlisted: boolean;
-  isLoggedIn: boolean;
-  isAdmin?: boolean;
+  /** @deprecated 서버 Auth 제거 — 클라이언트가 조회 */
+  initialWishlisted?: boolean;
   relatedProducts?: ProductWithImages[];
 }
 
@@ -89,9 +89,7 @@ function QtyStepper({
 
 export function ProductDetailClient({
   product,
-  initialWishlisted,
-  isLoggedIn,
-  isAdmin = false,
+  initialWishlisted = false,
   relatedProducts = [],
 }: ProductDetailClientProps) {
   const router = useRouter();
@@ -99,6 +97,7 @@ export function ProductDetailClient({
   const images = getProductImages(product);
   const { formatKrw } = useCurrency();
   const { addItem } = useCart();
+  const { isLoggedIn, isAdmin, userId } = useAuthFlags();
 
   const isTicket = product.category === "ticket";
   const ticketPackages = useMemo(
@@ -126,6 +125,27 @@ export function ProductDetailClient({
   const [message, setMessage] = useState("");
   const [goodsTab, setGoodsTab] = useState<GoodsTab>("detail");
   const [ticketTab, setTicketTab] = useState<TicketTab>("event");
+
+  useEffect(() => {
+    if (!userId) {
+      setWishlisted(false);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      const { data } = await supabase
+        .from("wishlist_items")
+        .select("id")
+        .eq("user_id", userId)
+        .eq("product_id", product.id)
+        .maybeSingle();
+      if (!cancelled) setWishlisted(!!data);
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- supabase 브라우저 클라이언트는 렌더마다 새 인스턴스
+  }, [userId, product.id]);
 
   const selectedPackage = ticketPackages.find((p) => p.id === selectedPackageId) ?? null;
   const unitPriceKrw = selectedPackage?.price_krw ?? product.price_krw;
@@ -346,7 +366,8 @@ export function ProductDetailClient({
       <div className="grid gap-10 lg:grid-cols-2">
         <div>
           {mainImage ? (
-            <div className="overflow-hidden rounded-[8px] border border-[rgba(244,241,234,0.12)]">
+            /* overflow visible — ProductImageZoom 우측 확대 패널이 잘리지 않게 */
+            <div className="relative z-10 rounded-[8px] border border-[rgba(244,241,234,0.12)]">
               <ProductImageZoom
                 key={mainImage}
                 src={mainImage}

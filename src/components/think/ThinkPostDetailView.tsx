@@ -2,24 +2,27 @@
 
 import Link from "next/link";
 import { useCallback, useState } from "react";
-import type { ThinkPostDetail } from "@/lib/think";
+import type { ThinkComment, ThinkPostDetail } from "@/lib/think";
 import { THINK_CONCEPT_THRESHOLD, formatThinkDate } from "@/lib/think";
 import { ThinkPostContent } from "@/components/think/ThinkPostContent";
 import { ThinkComments } from "@/components/think/ThinkComments";
 import { ThinkReportButton } from "@/components/think/ThinkReportButton";
+import { useAuthFlags } from "@/hooks/useAuthFlags";
 import { mp } from "@/lib/mypageTheme";
 
 type ThinkPostDetailViewProps = {
   initialPost: ThinkPostDetail;
-  isLoggedIn?: boolean;
-  canEdit?: boolean;
+  initialComments?: ThinkComment[];
+  authorUserId?: string | null;
 };
 
 export function ThinkPostDetailView({
   initialPost,
-  isLoggedIn = false,
-  canEdit = false,
+  initialComments,
+  authorUserId = null,
 }: ThinkPostDetailViewProps) {
+  const { isLoggedIn, isAdmin, userId } = useAuthFlags();
+  const canEdit = Boolean(userId && (isAdmin || authorUserId === userId));
   const [post, setPost] = useState(initialPost);
   const [recommending, setRecommending] = useState(false);
   const [recommendMsg, setRecommendMsg] = useState("");
@@ -128,7 +131,12 @@ export function ThinkPostDetailView({
         </footer>
       </div>
 
-      <ThinkComments postId={post.id} isLoggedIn={isLoggedIn} onCountChange={onCountChange} />
+      <ThinkComments
+        postId={post.id}
+        isLoggedIn={isLoggedIn}
+        initialComments={initialComments}
+        onCountChange={onCountChange}
+      />
     </article>
   );
 }

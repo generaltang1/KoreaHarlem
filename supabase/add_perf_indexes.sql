@@ -24,3 +24,6 @@ create index if not exists think_posts_created_at_idx
 
 create index if not exists think_posts_is_hidden_created_at_idx
   on public.think_posts (is_hidden, created_at desc);
+
+create index if not exists think_comments_post_created_idx
+  on public.think_comments (post_id, created_at);

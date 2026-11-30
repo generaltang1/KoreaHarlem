@@ -17,12 +17,12 @@
 | **A 홈** | **골격 적용** (Hero·5섹션·Footer·PC/모바일 순서) · **Figma `136:245` 픽셀·카피 QA 남음** |
 | **속도·쿼리** | **1차 완료** · `add_perf_indexes.sql` **실행함** · 신규 기능은 핸드오프 **성능 규칙** 필수 |
 | **I-06 풀스크린** | **대기** (Figma「디자인 필요」) |
-| **E 잔여** | Supported by **구매 체크** · 장르칩 · LP/CD **실물 SKU** |
+| **E 잔여** | Supported by **결제 자동등록·슬라이드 적용** · 장르칩 · LP/CD **실물 SKU** |
 
 ### 다음 할 일 (우선순)
 
 1. **A 홈 시안 QA 마감** — PC(A-01) · 모바일(A-02) · Figma [`136:245`](https://www.figma.com/design/QSVejPoCc8pcWHPKF9gwCc/Website?node-id=136-245)  
-2. (여유) **E 잔여** — Supported by 구매 체크 · 장르칩 · LP/CD 실물 SKU  
+2. (여유) **E 잔여** — 장르칩 · LP/CD 실물 SKU  
 3. **토스 심사** — 라이브 키·웹훅·결제 E2E·전자청약  
 4. I-06 풀스크린 — 시안 수령 후  
 
@@ -112,10 +112,11 @@
 - [ ] QA 후 `디자인작업완료.md`에 **A 완료** 판정 기록
 
 ### E Music 잔여
-- [ ] 결제 **Supported by 공개 체크** (정책·체크아웃)
+- [x] 결제 시 **Supported by 자동 등록** + 6명 초과 가로 슬라이드 (2026-11-30)
 - [ ] **장르 칩** 고도화 (최종 장르 리스트)
 - [ ] **LP/CD 실물 SKU** 연동 후 시안 옵션 재노출
 - [ ] (선택) My Music 다운로드 기간·횟수 — 정책 미입력
+- [ ] (권장) `supabase/add_album_supporters_user_unique.sql` 실행 — 유저·앨범 중복 방지 인덱스
 
 ### I / 플레이어
 - [ ] I-06 **모바일 풀스크린** (시안「디자인 필요」)

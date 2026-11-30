@@ -41,7 +41,7 @@ export function ProductImageZoom({ src, alt }: ProductImageZoomProps) {
     <div className="relative">
       <div
         ref={containerRef}
-        className="relative aspect-[3/4] w-full cursor-crosshair overflow-hidden bg-neutral-100"
+        className="relative aspect-[3/4] w-full cursor-crosshair overflow-hidden rounded-[8px] bg-[#151515]"
         onMouseEnter={() => setActive(true)}
         onMouseLeave={() => setActive(false)}
         onMouseMove={onMove}
@@ -58,7 +58,7 @@ export function ProductImageZoom({ src, alt }: ProductImageZoomProps) {
 
         {active && (
           <div
-            className="pointer-events-none absolute z-10 border border-neutral-400/80 bg-neutral-500/25"
+            className="pointer-events-none absolute z-10 border border-[rgba(244,241,234,0.55)] bg-[rgba(244,241,234,0.12)]"
             style={{
               width: LENS,
               height: LENS,
@@ -69,9 +69,9 @@ export function ProductImageZoom({ src, alt }: ProductImageZoomProps) {
         )}
       </div>
 
-      {/* 렌즈 안 픽셀을 PREVIEW 크기로 확대해 보여줌 */}
+      {/* 렌즈 안 픽셀을 PREVIEW 크기로 확대해 보여줌 — 부모 overflow-hidden 금지 */}
       <div
-        className={`pointer-events-none absolute left-[calc(100%+0.75rem)] top-0 z-30 hidden overflow-hidden border border-border bg-neutral-100 shadow-xl lg:block ${
+        className={`pointer-events-none absolute left-[calc(100%+0.75rem)] top-0 z-40 hidden overflow-hidden rounded-[8px] border border-[rgba(244,241,234,0.2)] bg-[#151515] shadow-[0_20px_60px_rgba(0,0,0,0.55)] lg:block ${
           active ? "opacity-100" : "opacity-0"
         }`}
         style={{ width: PREVIEW, height: PREVIEW }}
