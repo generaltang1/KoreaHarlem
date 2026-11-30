@@ -96,7 +96,7 @@ export default function EditAlbumPage({ albumId }: EditAlbumPageProps) {
       let { data, error: fetchError } = await supabase
         .from("albums")
         .select(
-          "title, artist_id, artist_name, description, cover_url, digital_price_krw, album_type, release_date, is_published, scheduled_publish_at, album_tracks(id, title, description, audio_url, duration, track_number, track_order, digital_price_krw, is_title_track, download_wav_url, download_flac_url)",
+          "title, artist_id, artist_name, description, cover_url, digital_price_krw, album_type, release_date, is_published, scheduled_publish_at, album_tracks(id, title, description, audio_url, duration, track_order, digital_price_krw, is_title_track, download_wav_url, download_flac_url)",
         )
         .eq("id", albumId)
         .single();
@@ -105,7 +105,7 @@ export default function EditAlbumPage({ albumId }: EditAlbumPageProps) {
         const retry = await supabase
           .from("albums")
           .select(
-            "title, artist_id, artist_name, description, cover_url, digital_price_krw, album_tracks(id, title, description, audio_url, duration, track_number, track_order, digital_price_krw, is_title_track, download_wav_url, download_flac_url)",
+            "title, artist_id, artist_name, description, cover_url, digital_price_krw, album_tracks(id, title, description, audio_url, duration, track_order, digital_price_krw, is_title_track, download_wav_url, download_flac_url)",
           )
           .eq("id", albumId)
           .single();
@@ -113,11 +113,11 @@ export default function EditAlbumPage({ albumId }: EditAlbumPageProps) {
         fetchError = retry.error;
       }
 
-      if (fetchError && /digital_price/i.test(fetchError.message)) {
+      if (fetchError && /digital_price|download_flac|download_wav/i.test(fetchError.message)) {
         const retry = await supabase
           .from("albums")
           .select(
-            "title, artist_id, artist_name, description, cover_url, album_tracks(id, title, description, audio_url, duration, track_number, track_order, is_title_track)",
+            "title, artist_id, artist_name, description, cover_url, album_tracks(id, title, description, audio_url, duration, track_order, is_title_track)",
           )
           .eq("id", albumId)
           .single();
@@ -129,7 +129,11 @@ export default function EditAlbumPage({ albumId }: EditAlbumPageProps) {
       setArtists(artistList);
 
       if (fetchError || !data) {
-        setError("앨범 정보를 불러오지 못했습니다.");
+        setError(
+          fetchError?.message
+            ? `앨범 정보를 불러오지 못했습니다. (${fetchError.message})`
+            : "앨범 정보를 불러오지 못했습니다.",
+        );
         setLoading(false);
         return;
       }
