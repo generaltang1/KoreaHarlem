@@ -68,7 +68,8 @@
 | `add_music_digital_sales.sql` · `add_music_download_flac.sql` · `add_music_e_deep.sql` | 디지털 음원 |
 | `add_album_type_mixtape.sql` | mixtape 유형 |
 | `add_magazine_blocks.sql` 등 | 매거진 |
-| **`add_perf_indexes.sql`** | **성능 핫패스 인덱스 (2026-11-30)** |
+| **`add_perf_indexes.sql`** | **성능 핫패스 인덱스 (실행함 · think_comments 포함)** |
+| **`add_album_supporters_user_unique.sql`** | **Supported by 유저·앨범 유니크 (실행함)** |
 | `add_order_shipping.sql` · `alter_restore_stock_preparing.sql` | 배송·재고복구 |
 
 > `is_published` / `is_sale` — `add_products.sql` 초기 스키마. 별도 SQL 불필요.
@@ -116,7 +117,7 @@
 - [ ] **장르 칩** 고도화 (최종 장르 리스트)
 - [ ] **LP/CD 실물 SKU** 연동 후 시안 옵션 재노출
 - [ ] (선택) My Music 다운로드 기간·횟수 — 정책 미입력
-- [ ] (권장) `supabase/add_album_supporters_user_unique.sql` 실행 — 유저·앨범 중복 방지 인덱스
+- [x] `supabase/add_album_supporters_user_unique.sql` 실행 — 유저·앨범 중복 방지 인덱스
 
 ### I / 플레이어
 - [ ] I-06 **모바일 풀스크린** (시안「디자인 필요」)
