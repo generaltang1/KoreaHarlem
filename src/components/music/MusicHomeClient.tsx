@@ -491,23 +491,6 @@ function CollectionPlayer({
         ) : null}
       </div>
 
-      <div className="flex gap-2">
-        <div className="relative h-[60px] w-[60px] overflow-hidden bg-[#0a0a0a]">
-          {album.cover_url ? (
-            <Image src={album.cover_url} alt="" fill sizes="60px" className="object-cover" />
-          ) : null}
-        </div>
-        <div className="flex h-[60px] w-[60px] flex-col items-center justify-center border border-[#262626] bg-[#151515] font-mono text-[10px] font-bold text-[#6e6b65]">
-          LP
-        </div>
-        <div className="flex h-[60px] w-[60px] flex-col items-center justify-center border border-[#262626] bg-[#151515] font-mono text-[10px] font-bold text-[#6e6b65]">
-          TAPE
-        </div>
-        <div className="flex h-[60px] w-[60px] flex-col items-center justify-center border border-[#FBC201] bg-[#151515] font-mono text-[10px] font-bold text-[#FBC201]">
-          DIGITAL
-        </div>
-      </div>
-
       <div className="flex items-center gap-3.5 pt-1.5">
         <button
           type="button"
@@ -551,14 +534,6 @@ function CollectionPlayer({
         >
           앨범 보기 · 구매
         </Link>
-        <button
-          type="button"
-          disabled
-          title="플레이리스트는 추후 제공"
-          className="cursor-not-allowed border border-[#3d3d3d] px-4 py-2.5 text-[12px] font-medium text-[#6e6b65]"
-        >
-          + 플레이리스트
-        </button>
         {priced && (
           <button
             type="button"
