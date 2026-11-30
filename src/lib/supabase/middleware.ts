@@ -19,18 +19,29 @@ function isPrefetch(request: NextRequest) {
   );
 }
 
-/** 세션 불필요 공개 GET API — 로그인 상태여도 Auth getUser 생략 */
-function isPublicGetApi(request: NextRequest) {
-  if (request.method !== "GET" && request.method !== "HEAD") return false;
+/** 세션 불필요 공개 API — 로그인 상태여도 Auth getUser 생략 */
+function isPublicApiWithoutSession(request: NextRequest) {
   const path = request.nextUrl.pathname;
-  return (
-    path === "/api/think/posts" ||
-    /^\/api\/think\/posts\/[^/]+\/comments$/.test(path) ||
-    path === "/api/dj-set/tracks" ||
-    path === "/api/dj-set/settings" ||
-    path === "/api/exchange-rates" ||
-    path === "/api/music/random-queue"
-  );
+  const method = request.method;
+
+  if (
+    (method === "GET" || method === "HEAD") &&
+    (path === "/api/think/posts" ||
+      /^\/api\/think\/posts\/[^/]+\/comments$/.test(path) ||
+      path === "/api/dj-set/tracks" ||
+      path === "/api/dj-set/settings" ||
+      path === "/api/exchange-rates" ||
+      path === "/api/music/random-queue")
+  ) {
+    return true;
+  }
+
+  // 매거진 조회수 — 익명 POST, Auth 불필요
+  if (method === "POST" && /^\/api\/magazine\/[^/]+\/view$/.test(path)) {
+    return true;
+  }
+
+  return false;
 }
 
 /**
@@ -61,7 +72,7 @@ function isPublicBrowsePath(path: string) {
 
 function needsSessionRefresh(request: NextRequest) {
   const path = request.nextUrl.pathname;
-  if (isPublicGetApi(request)) return false;
+  if (isPublicApiWithoutSession(request)) return false;
   if (isPublicBrowsePath(path)) return false;
   return true;
 }

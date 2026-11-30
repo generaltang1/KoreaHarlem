@@ -1,5 +1,6 @@
+import { unstable_cache } from "next/cache";
 import type { MagazineListItem, MagazinePost } from "@/lib/magazine";
-import { createServiceClient } from "@/lib/supabase/admin";
+import { createServiceClient } from "@/lib/supabase/service";
 import { createPublicClient } from "@/lib/supabase/public";
 import { publishDueScheduledMagazineThrottled } from "@/lib/magazinePublish";
 
@@ -34,7 +35,6 @@ export async function fetchMagazineBySlugOrId(
 ): Promise<MagazinePost | null> {
   const supabase = createPublicClient();
   const decoded = decodeURIComponent(key);
-  // 예약 발행 승격은 목록 경로에서 throttled — 상세 TTFB에 묶지 않음
 
   const uuidLike =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
@@ -74,44 +74,45 @@ export async function fetchMagazineAdminById(id: string): Promise<MagazinePost |
   return data as MagazinePost;
 }
 
-/** 상세 prev/next/related — 목록 80건 재조회 대신 published_at 기준 소량 쿼리 */
+/**
+ * prev/next/related — 최근 N건 1회 조회로 메모리에서 분리 (왕복 3→1)
+ */
 export async function fetchMagazineNeighbors(post: Pick<MagazineListItem, "id" | "published_at">) {
   const supabase = createPublicClient();
-  const publishedAt = post.published_at;
+  const { data, error } = await supabase
+    .from("magazine_posts")
+    .select(MAGAZINE_LIST_SELECT)
+    .eq("status", "published")
+    .order("published_at", { ascending: false })
+    .limit(40);
 
-  const [older, newer, related] = await Promise.all([
-    publishedAt
-      ? supabase
-          .from("magazine_posts")
-          .select(MAGAZINE_LIST_SELECT)
-          .eq("status", "published")
-          .lt("published_at", publishedAt)
-          .order("published_at", { ascending: false })
-          .limit(1)
-          .maybeSingle()
-      : Promise.resolve({ data: null }),
-    publishedAt
-      ? supabase
-          .from("magazine_posts")
-          .select(MAGAZINE_LIST_SELECT)
-          .eq("status", "published")
-          .gt("published_at", publishedAt)
-          .order("published_at", { ascending: true })
-          .limit(1)
-          .maybeSingle()
-      : Promise.resolve({ data: null }),
-    supabase
-      .from("magazine_posts")
-      .select(MAGAZINE_LIST_SELECT)
-      .eq("status", "published")
-      .neq("id", post.id)
-      .order("published_at", { ascending: false })
-      .limit(4),
-  ]);
+  if (error || !data?.length) {
+    return { prev: null, next: null, related: [] as MagazineListItem[] };
+  }
 
-  return {
-    prev: (older.data as MagazineListItem | null) ?? null,
-    next: (newer.data as MagazineListItem | null) ?? null,
-    related: (related.data ?? []) as MagazineListItem[],
-  };
+  const list = data as MagazineListItem[];
+  const idx = list.findIndex((p) => p.id === post.id);
+  // order desc: next(더 최신)=idx-1, prev(더 오래)=idx+1
+  const next = idx > 0 ? list[idx - 1]! : null;
+  const prev = idx >= 0 && idx < list.length - 1 ? list[idx + 1]! : null;
+  const related = list.filter((p) => p.id !== post.id).slice(0, 4);
+
+  return { prev, next, related };
 }
+
+export type MagazineDetailPayload = {
+  post: MagazinePost;
+  neighbors: Awaited<ReturnType<typeof fetchMagazineNeighbors>>;
+};
+
+/** Data Cache — 동일 슬래그 60초 내 재사용 (RSC 반복 2초 방지) */
+export const getMagazineDetailCached = unstable_cache(
+  async (key: string): Promise<MagazineDetailPayload | null> => {
+    const post = await fetchMagazineBySlugOrId(key);
+    if (!post) return null;
+    const neighbors = await fetchMagazineNeighbors(post);
+    return { post, neighbors };
+  },
+  ["magazine-detail-v2"],
+  { revalidate: 60 },
+);

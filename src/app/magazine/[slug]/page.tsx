@@ -9,33 +9,30 @@ import { MagazineViewTracker } from "@/components/magazine/MagazineViewTracker";
 import { magazinePublicPath } from "@/lib/magazine";
 import { parseBlocks, parseRelatedLinks } from "@/lib/magazineBlocks";
 import { formatMagDate } from "@/lib/magazine";
-import {
-  fetchMagazineBySlugOrId,
-  fetchMagazineNeighbors,
-} from "@/lib/magazineQueries";
+import { getMagazineDetailCached } from "@/lib/magazineQueries";
 import { mag } from "@/lib/magazineTheme";
 
-/** cookies()/Auth 없이 공개 데이터만 — ISR 유지 */
+/** cookies()/Auth 없이 공개 데이터만 — ISR + Data Cache */
 export const revalidate = 60;
 
 type RouteContext = { params: Promise<{ slug: string }> };
 
 export default async function MagazineDetailPage({ params }: RouteContext) {
   const { slug } = await params;
-  const post = await fetchMagazineBySlugOrId(slug);
-  if (!post) notFound();
+  const payload = await getMagazineDetailCached(slug);
+  if (!payload) notFound();
 
-  const { prev, next, related } = await fetchMagazineNeighbors(post);
+  const { post, neighbors } = payload;
+  const { prev, next, related } = neighbors;
 
   const blocks = parseBlocks(post.content_blocks, post.content_html);
   const links = parseRelatedLinks(post.related_links);
   const tags = post.hashtags ?? [];
-  const key = post.slug || post.id;
 
   return (
     <>
       <MagazineShell>
-        <MagazineViewTracker slugOrId={key} />
+        <MagazineViewTracker postId={post.id} />
         <div className="mx-auto max-w-[1280px] px-4 pb-24 pt-8 sm:px-8">
           <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
             <p className={`text-[12px] ${mag.muted}`}>
