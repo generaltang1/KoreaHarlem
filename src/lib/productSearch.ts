@@ -148,7 +148,7 @@ export async function searchSaleProductsPaged(
     product_size_stock?: { size: string | null; stock: number }[] | null;
   };
   const rows = (data ?? []) as Row[];
-  let stockMaps = stockMapsFromEmbedded(rows);
+  const stockMaps = stockMapsFromEmbedded(rows);
   const missing = rows.filter((r) => !stockMaps.has(r.id)).map((r) => r.id);
   if (missing.length > 0) {
     const extra = await fetchSizeStockMaps(supabase, missing);

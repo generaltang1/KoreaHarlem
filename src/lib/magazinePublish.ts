@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { createServiceClient } from "@/lib/supabase/admin";
+import { createServiceClient } from "@/lib/supabase/service";
 
 /** status=scheduled 이고 scheduled_at <= now 인 글을 published 로 전환. */
 export async function publishDueScheduledMagazine(

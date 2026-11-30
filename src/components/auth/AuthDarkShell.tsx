@@ -41,3 +41,28 @@ export function AuthDarkShell({
     </main>
   );
 }
+
+export function AuthCard({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`rounded-[12px] border border-[rgba(244,241,234,0.12)] bg-[rgba(244,241,234,0.05)] p-7 shadow-[0_0_60px_rgba(0,0,0,0.45)] backdrop-blur-[6px] sm:p-8 ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+export const authInputClass =
+  "w-full rounded-[8px] border border-[rgba(244,241,234,0.12)] bg-[rgba(244,241,234,0.05)] px-3 py-3.5 text-sm text-[#f4f1ea] outline-none placeholder:text-[#6e6b65] focus:border-[rgba(244,241,234,0.35)]";
+
+export const authPrimaryBtnClass =
+  "w-full rounded-[8px] bg-[#FEE500] py-3.5 text-sm font-semibold text-[#191919] transition-opacity hover:opacity-90 disabled:opacity-50";
+
+export const authSecondaryBtnClass =
+  "w-full rounded-[6px] border border-[rgba(244,241,234,0.12)] bg-transparent py-3.5 text-sm text-[#f4f1ea] transition-colors hover:bg-[rgba(244,241,234,0.06)] disabled:opacity-50";

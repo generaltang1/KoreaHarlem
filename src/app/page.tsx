@@ -23,7 +23,7 @@ const HOME_TRACK_SELECT =
   "album_tracks(id, album_id, track_order, title, audio_url, duration, is_title_track, digital_price_krw)";
 
 const HOME_THINK_SELECT =
-  "id, title, user_id, author_nickname, is_notice, recommend_count, view_count, created_at, comment_count, is_hidden, flair";
+  "id, title, user_id, author_nickname, author_ip, is_notice, recommend_count, view_count, created_at, comment_count, is_hidden, flair";
 
 async function getFeaturedTicket(): Promise<ProductWithImages | null> {
   try {
@@ -90,11 +90,11 @@ async function getHomeThinkPosts(): Promise<{ posts: ThinkPostListItem[]; total:
       .order("created_at", { ascending: false })
       .limit(8);
 
-    const posts: ThinkPostListItem[] = (data ?? []).map((p) => ({
+    const posts = (data ?? []).map((p) => ({
       ...p,
       author_display: formatThinkAuthorDisplay(p),
       comment_count: p.comment_count ?? 0,
-    }));
+    })) as ThinkPostListItem[];
     return { posts, total: count ?? posts.length };
   } catch {
     return { posts: [], total: 0 };

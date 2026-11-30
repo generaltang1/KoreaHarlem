@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { createServiceClient } from "@/lib/supabase/admin";
+import { createServiceClient } from "@/lib/supabase/service";
 
 export type AlbumType = "single" | "ep" | "album" | "mix" | "mixtape" | "playlist";
 export type AlbumPublishMode = "public" | "scheduled" | "private";
@@ -100,6 +100,7 @@ export async function publishDueAlbums(
 export const publishDueAlbumsThrottled = unstable_cache(
   async () => {
     const admin = createServiceClient();
+    if (!admin) return 0;
     return publishDueAlbums(admin);
   },
   ["publish-due-albums-throttled"],

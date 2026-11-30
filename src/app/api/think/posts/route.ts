@@ -81,7 +81,7 @@ export async function GET(request: Request) {
   }
 
   const THINK_LIST_SELECT =
-    "id, title, user_id, author_nickname, is_notice, recommend_count, view_count, created_at, comment_count, is_hidden, flair";
+    "id, title, user_id, author_nickname, author_ip, is_notice, recommend_count, view_count, created_at, comment_count, is_hidden, flair";
 
   let query = admin.from("think_posts").select(THINK_LIST_SELECT, { count: "exact" });
 

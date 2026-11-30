@@ -18,8 +18,8 @@ export function SmartImage({ src, alt, className, fill, sizes, ...rest }: Props)
   if (!src) return null;
 
   if (isBlobOrData(src)) {
-    // eslint-disable-next-line @next/next/no-img-element
     return (
+      // eslint-disable-next-line @next/next/no-img-element -- blob/data 미리보기는 next/image 불가
       <img
         src={src}
         alt={typeof alt === "string" ? alt : ""}
