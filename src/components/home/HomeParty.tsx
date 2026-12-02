@@ -20,7 +20,7 @@ export function HomeParty({ ticket }: Props) {
       >
         <div className="mx-auto max-w-[1280px]">
           <HomeSectionHead
-            kicker="02 PARTY + / 파티 정보"
+            kicker="PARTY / 파티 정보"
             title="PARTY"
             description="다가오는 파티와 티켓. 예매 가능한 행사가 준비되면 이곳에 노출됩니다."
             moreHref="/sale?category=ticket"
@@ -47,7 +47,7 @@ export function HomeParty({ ticket }: Props) {
     >
       <div className="mx-auto max-w-[1280px]">
         <HomeSectionHead
-          kicker="02 PARTY + / 파티 정보"
+          kicker="PARTY / 파티 정보"
           title="PARTY"
           description="라이브 · 에프터파티 · 클럽 나이트. 코리아할렘이 고른 현장."
           moreHref="/sale?category=ticket"

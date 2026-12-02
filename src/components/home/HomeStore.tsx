@@ -21,7 +21,7 @@ export function HomeStore({ products }: Props) {
     >
       <div className="mx-auto max-w-[1280px]">
         <HomeSectionHead
-          kicker="05 STORE / 암시장"
+          kicker="STORE / 암시장"
           title="코리아할렘 암시장"
           description="굿즈 · 음반 · 티켓 — 암시장에서 건진 물건들."
           moreHref="/sale"

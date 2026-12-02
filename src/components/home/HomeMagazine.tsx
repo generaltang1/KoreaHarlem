@@ -38,7 +38,7 @@ export function HomeMagazine({ posts }: Props) {
     <section id="magazine-section" className="border-b border-[rgba(244,241,234,0.08)] px-4 py-14 sm:px-8 sm:py-[96px]">
       <div className="mx-auto max-w-[1280px]">
         <HomeSectionHead
-          kicker="01 MAGAZINE / CULTURE"
+          kicker="MAGAZINE / CULTURE"
           title="Kulture · 떠돌이말"
           description="음악 패션 미술 타투 — 대한민국 언더그라운드 문화를 심층 아카이브 합니다."
           moreHref="/magazine"

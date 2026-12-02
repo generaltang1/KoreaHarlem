@@ -22,7 +22,7 @@ export function HomeCollection({ albums }: Props) {
     >
       <div className="mx-auto max-w-[1280px]">
         <HomeSectionHead
-          kicker="04 SELECTS / 코리아할렘 셀렉츠"
+          kicker="SELECTS / 코리아할렘 셀렉츠"
           title="코리아할렘 셀렉츠"
           description="코리아할렘이 고른 한국 음반. 레코드 가게 진열장처럼 한 장씩 넘겨 보세요."
           moreHref="/music"

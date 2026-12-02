@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const ITEMS = [
-  { id: "magazine-section", no: "01", label: "MAGAZINE" },
-  { id: "party-section", no: "02", label: "PARTY" },
-  { id: "think-section", no: "03", label: "THINK" },
-  { id: "selects-section", no: "04", label: "SELECTS" },
-  { id: "store-section", no: "05", label: "암시장" },
-  { id: "report-section", no: "06", label: "제보하기" },
+  { id: "magazine-section", label: "MAGAZINE" },
+  { id: "party-section", label: "PARTY" },
+  { id: "think-section", label: "THINK" },
+  { id: "selects-section", label: "SELECTS" },
+  { id: "store-section", label: "암시장" },
+  { id: "report-section", label: "제보하기" },
 ] as const;
 
 /**
@@ -93,9 +93,6 @@ export function HomeAnchorNav() {
                     : "text-[#a8a49b] hover:text-[#f4f1ea]"
                 }`}
               >
-                <span className={`mr-1.5 text-[11px] ${on ? "text-[#6e6b65]" : "text-[#6e6b65]"}`}>
-                  {item.no}
-                </span>
                 {item.label}
               </a>
             </li>

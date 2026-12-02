@@ -18,7 +18,7 @@ export function HomeThinkSticky({ posts, totalCount }: Props) {
     >
       <div className="mx-auto max-w-[1280px]">
         <HomeSectionHead
-          kicker="03 THINK / 커뮤니티"
+          kicker="THINK / 커뮤니티"
           title="THINK"
           description="익명이지만 책임은 있습니다. 거리의 담론을 레딧형 피드로."
           moreHref="/think"

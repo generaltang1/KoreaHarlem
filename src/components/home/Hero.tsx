@@ -132,21 +132,7 @@ export function Hero({ tags = [] }: { tags?: string[] }) {
         <div className="relative z-10 mx-auto w-full max-w-[1280px] px-4 pb-16 pt-24 sm:px-8 sm:pb-20 md:px-10">
           <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
             <div className="max-w-[647px]">
-              <div className="inline-flex items-center gap-2 border border-[rgba(244,241,234,0.18)] bg-[rgba(10,10,12,0.55)] px-3 py-1.5 backdrop-blur-md">
-                <span className="flex items-center gap-1" aria-hidden>
-                  <span className="size-2 rounded-[1px] bg-[#fbc201] shadow-[0_0_6px_#fbc201]" />
-                  <span className="size-1.5 rounded-[1px] bg-[#a8a49b]" />
-                  <span className="size-1.5 rounded-[1px] bg-[#a8a49b]" />
-                  <span className="size-1.5 rounded-[1px] bg-[#a8a49b]" />
-                  <span className="size-1.5 rounded-[1px] bg-[#a8a49b]" />
-                </span>
-                <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-[#f4f1ea]">
-                  KOREAN 오락 ARCHIVE
-                </span>
-                <span className="text-[10px] text-[#6e6b65]">/</span>
-                <span className="text-[10px] text-[#a8a49b]">음악 · 파티 · 패션 · 게시판 · 암시장</span>
-              </div>
-              <h1 className="mt-4 text-[36px] font-black leading-[1.05] tracking-tight text-[#f4f1ea] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)] sm:text-[52px] md:text-[64px]">
+              <h1 className="text-[36px] font-black leading-[1.05] tracking-tight text-[#f4f1ea] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)] sm:text-[52px] md:text-[64px]">
                 코리아할렘개거지소굴
               </h1>
               <p className="mt-4 max-w-md text-[14px] leading-relaxed text-[#a8a49b] sm:text-[16px]">

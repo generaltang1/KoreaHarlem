@@ -391,25 +391,22 @@ export function AlbumDetailClient({
           })}
         </section>
 
-        {/* Lyrics — 시안 자리 · track.description 있으면 표시 */}
-        <section className="rounded-[10px] border border-[#262626] bg-[#151515] p-4 sm:p-5">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-[15px] font-bold">가사</h2>
-            {lyricsTrack && isAlbumQueueActive && currentTrack?.id === lyricsTrack.id ? (
-              <span className="rounded-[4px] bg-[#FBC201] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#0a0a0a]">
-                NOW PLAYING
-              </span>
-            ) : null}
-            {lyricsTrack ? (
+        {lyricsTrack?.description?.trim() ? (
+          <section className="rounded-[10px] border border-[#262626] bg-[#151515] p-4 sm:p-5">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-[15px] font-bold">가사</h2>
+              {isAlbumQueueActive && currentTrack?.id === lyricsTrack.id ? (
+                <span className="rounded-[4px] bg-[#FBC201] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#0a0a0a]">
+                  NOW PLAYING
+                </span>
+              ) : null}
               <span className="text-[12px] text-[#a8a49b]">{lyricsTrack.title}</span>
-            ) : null}
-          </div>
-          <p className="mt-3 whitespace-pre-wrap text-[13px] leading-[22px] text-[#a8a49b]">
-            {lyricsTrack?.description?.trim()
-              ? lyricsTrack.description
-              : "가사가 이곳에 표시됩니다. 재생 중인 곡의 가사를 확인할 수 있습니다."}
-          </p>
-        </section>
+            </div>
+            <p className="mt-3 whitespace-pre-wrap text-[13px] leading-[22px] text-[#a8a49b]">
+              {lyricsTrack.description}
+            </p>
+          </section>
+        ) : null}
 
         {/* Supported by */}
         <section>

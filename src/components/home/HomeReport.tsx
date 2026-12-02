@@ -12,7 +12,7 @@ export function HomeReport() {
     >
       <div className="mx-auto max-w-[1280px]">
         <HomeSectionHead
-          kicker="06 REPORT / 제보하기"
+          kicker="REPORT / 제보하기"
           title="제보하기"
           description="보내주신 제보는 검토 후 공식 아카이브 및 매거진에 업로드됩니다 · 로그인 없이 익명"
         />
