@@ -84,7 +84,9 @@ export function MobileTabBar() {
   useEffect(() => {
     const root = document.documentElement;
     root.style.setProperty(TAB_VAR, TAB_HEIGHT);
-    return () => root.style.removeProperty(TAB_VAR);
+    return () => {
+      root.style.removeProperty(TAB_VAR);
+    };
   }, []);
 
   return (
