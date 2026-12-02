@@ -130,7 +130,7 @@ export function MusicPlayer() {
     };
   }, [nowPlaying]);
 
-  if (!playerVisible) return null;
+  if (!currentTrack || djPlaying) return null;
 
   const albumLink = currentTrack.albumId ? `/music/album/${currentTrack.albumId}` : null;
   const subtitle = currentTrack.albumTitle
