@@ -51,47 +51,47 @@ export default async function WishlistPage() {
           </Link>
         </div>
       ) : (
-        <ul className={`${mp.card} ${mp.divide} divide-y`}>
-          {items.map((row) => {
-            const product = row.products!;
-            const images = [...(product.product_images ?? [])].sort(
-              (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0),
-            );
-            const imageUrl = images[0]?.url ?? null;
-            return (
-              <li key={row.id} className="flex gap-4 px-4 py-4 sm:px-5">
-                <Link
-                  href={`/sale/${product.id}`}
-                  className={`${mp.thumb} h-24 w-[72px]`}
-                >
-                  {imageUrl ? (
-                    <Image src={imageUrl} alt={product.title} fill className="object-cover" />
-                  ) : null}
-                </Link>
-                <div className="min-w-0 flex-1">
-                  {product.category ? (
-                    <p className={`text-[10px] uppercase tracking-widest ${mp.tertiary}`}>
-                      {product.category}
-                    </p>
-                  ) : null}
-                  <Link href={`/sale/${product.id}`} className="mt-0.5 block truncate text-sm font-semibold hover:underline">
-                    {product.title}
-                  </Link>
-                  {product.title_en ? (
-                    <p className={`mt-0.5 truncate text-xs ${mp.muted}`}>{product.title_en}</p>
-                  ) : null}
-                  <p className="mt-2 text-sm">₩{Number(product.price).toLocaleString("ko-KR")}</p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <Link href={`/sale/${product.id}`} className={mp.pill}>
-                      상품 보기
-                    </Link>
-                    <WishlistRemoveButton wishlistId={row.id} />
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="space-y-8">
+          {[
+            { title: "상품", rows: items.filter((row) => row.products?.category !== "ticket") },
+            { title: "티켓", rows: items.filter((row) => row.products?.category === "ticket") },
+          ].map((group) =>
+            group.rows.length === 0 ? null : (
+              <section key={group.title}>
+                <h2 className="mb-3 text-sm font-semibold">{group.title}</h2>
+                <ul className={`${mp.card} ${mp.divide} divide-y`}>
+                  {group.rows.map((row) => {
+                    const product = row.products!;
+                    const images = [...(product.product_images ?? [])].sort(
+                      (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0),
+                    );
+                    const imageUrl = images[0]?.url ?? null;
+                    return (
+                      <li key={row.id} className="flex gap-4 px-4 py-4 sm:px-5">
+                        <Link href={`/sale/${product.id}`} prefetch={false} className={`${mp.thumb} h-24 w-[72px]`}>
+                          {imageUrl ? <Image src={imageUrl} alt={product.title} fill className="object-cover" /> : null}
+                        </Link>
+                        <div className="min-w-0 flex-1">
+                          <Link href={`/sale/${product.id}`} prefetch={false} className="mt-0.5 block truncate text-sm font-semibold hover:underline">
+                            {product.title}
+                          </Link>
+                          {product.title_en ? <p className={`mt-0.5 truncate text-xs ${mp.muted}`}>{product.title_en}</p> : null}
+                          <p className="mt-2 text-sm">₩{Number(product.price).toLocaleString("ko-KR")}</p>
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            <Link href={`/sale/${product.id}`} prefetch={false} className={mp.pill}>
+                              상품 보기
+                            </Link>
+                            <WishlistRemoveButton wishlistId={row.id} />
+                          </div>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ),
+          )}
+        </div>
       )}
     </MypageShell>
   );

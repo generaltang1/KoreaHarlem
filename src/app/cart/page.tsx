@@ -203,7 +203,11 @@ export default function CartPage() {
                   <span>결제 예정 금액</span>
                   <span>{formatMinorAmount(totalMinor, currency)}</span>
                 </div>
-                <Link href="/checkout/auth" className={`mt-5 flex w-full ${mp.creamBtn}`}>
+                <Link
+                  href="/checkout/auth"
+                  prefetch={false}
+                  className={`mt-5 flex w-full max-md:sticky max-md:bottom-[calc(var(--kh-mobile-tab,0px)+var(--kh-mobile-player,0px)+12px)] ${mp.creamBtn}`}
+                >
                   주문하기
                 </Link>
               </div>

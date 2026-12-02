@@ -45,7 +45,7 @@ export function MagazineHomeClient({
       {cover ? (
         <Link
           href={magazinePublicPath(cover)}
-          className="group relative mb-10 block min-h-[420px] overflow-hidden sm:min-h-[520px]"
+          className="group relative mb-8 block min-h-[220px] overflow-hidden sm:mb-10 sm:min-h-[520px]"
         >
           {cover.cover_url ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -61,7 +61,7 @@ export function MagazineHomeClient({
             <div className="absolute inset-0 bg-[#151515]" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/20" />
-          <div className="relative flex h-full min-h-[420px] flex-col justify-end p-6 sm:min-h-[520px] sm:p-10">
+          <div className="relative flex h-full min-h-[220px] flex-col justify-end p-4 sm:min-h-[520px] sm:p-10">
             <p className={"text-[12px] " + mag.muted}>Kulture · 떠돌이말</p>
             {(cover.hashtags ?? []).length ? (
               <div className="mt-3 flex flex-wrap gap-1.5">
@@ -75,7 +75,7 @@ export function MagazineHomeClient({
                 ))}
               </div>
             ) : null}
-            <p className="mt-4 max-w-3xl text-[28px] font-black leading-tight tracking-tight text-[#f4f1ea] sm:text-[40px]">
+            <p className="mt-3 max-w-3xl text-[20px] font-black leading-tight tracking-tight text-[#f4f1ea] sm:mt-4 sm:text-[40px]">
               {cover.title}
             </p>
             <p className={"mt-6 self-end text-[13px] group-hover:text-[#FEE500] " + mag.muted}>
@@ -211,11 +211,34 @@ export function MagazineHomeClient({
           아직 발행된 글이 없습니다.
         </p>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <>
+        <ul className="divide-y divide-[rgba(244,241,234,0.12)] md:hidden">
+          {shown.map((post) => (
+            <li key={post.id}>
+              <Link href={magazinePublicPath(post)} prefetch={false} className="flex gap-3 py-3">
+                <div className="relative h-[72px] w-[72px] shrink-0 overflow-hidden bg-[#151515]">
+                  {post.cover_url ? (
+                    <SmartImage src={post.cover_url} alt="" fill sizes="72px" className="object-cover" />
+                  ) : null}
+                </div>
+                <div className="min-w-0 flex-1">
+                  {(post.hashtags ?? []).length ? (
+                    <p className={"mb-1 truncate text-[10px] " + mag.tertiary}>
+                      {(post.hashtags ?? []).slice(0, 2).join(" · ")}
+                    </p>
+                  ) : null}
+                  <p className="line-clamp-2 text-sm font-semibold leading-snug text-[#f4f1ea]">{post.title}</p>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden gap-5 sm:grid-cols-2 md:grid lg:grid-cols-4">
           {shown.map((post) => (
             <MagazineCard key={post.id} post={post} />
           ))}
         </div>
+        </>
       )}
       {visible < latest.length ? (
         <div className="mt-10 flex justify-center">

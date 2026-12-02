@@ -122,7 +122,7 @@ export default async function MyPage() {
 
       <section className={`${mp.card} mt-5 p-5`}>
         <h2 className="text-sm font-semibold">주문 · 배송 현황</h2>
-        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
+        <div className="mt-4 hidden grid-cols-5 gap-2 sm:grid">
           {statusChips.map((chip) => (
             <Link key={chip.label} href="/mypage/orders" className={mp.chip}>
               <p className={`text-lg font-semibold ${mp.accent}`}>{chip.count}</p>
@@ -130,7 +130,20 @@ export default async function MyPage() {
             </Link>
           ))}
         </div>
+        <div className="mt-4 grid grid-cols-4 gap-2 sm:hidden">
+          {statusChips
+            .filter((chip) => chip.label !== "결제 대기")
+            .map((chip) => (
+              <Link key={chip.label} href="/mypage/orders" className={mp.chip}>
+                <p className={`text-lg font-semibold ${mp.accent}`}>{chip.count}</p>
+                <p className={`mt-1 text-[11px] ${mp.muted}`}>{chip.label}</p>
+              </Link>
+            ))}
+        </div>
         <div className={`mt-3 flex flex-wrap gap-3 text-xs ${mp.tertiary}`}>
+          <span className="sm:hidden">
+            결제 대기 <span className="text-[#f4f1ea]">{pendingCount ?? 0}</span>
+          </span>
           {claimChips.map((c) => (
             <span key={c.label}>
               {c.label} <span className="text-[#f4f1ea]">{c.count}</span>

@@ -101,17 +101,18 @@ export function SaleShopClient({
         pageSizePosition="end"
       />
 
-      <nav className="mb-8 flex gap-1 overflow-x-auto border-b border-[rgba(244,241,234,0.12)] pb-px">
+      <nav className="mb-6 flex gap-2 overflow-x-auto md:mb-8 md:gap-1 md:border-b md:border-[rgba(244,241,234,0.12)] md:pb-px">
         {TABS.map((tab) => {
           const active = tabActive(tab.href, pathname, search);
           return (
             <Link
               key={tab.href}
               href={tab.href}
-              className={`shrink-0 px-3 py-2.5 text-xs tracking-wide transition sm:px-4 ${
+              prefetch={false}
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-xs tracking-wide transition md:rounded-none md:border-0 md:border-b-2 md:px-4 md:py-2.5 ${
                 active
-                  ? "border-b-2 border-[#FEE500] font-semibold text-[#FEE500]"
-                  : "text-[#a8a49b] hover:text-[#f4f1ea]"
+                  ? "border-[#f4f1ea] bg-[#f4f1ea] font-semibold text-[#0a0a0a] md:border-[#FEE500] md:bg-transparent md:text-[#FEE500]"
+                  : "border-[#3a3a3a] text-[#a8a49b] hover:text-[#f4f1ea] md:border-transparent"
               }`}
             >
               {tab.label}

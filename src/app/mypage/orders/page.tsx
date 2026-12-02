@@ -81,7 +81,7 @@ export default async function MyOrdersPage({ searchParams }: MyOrdersPageProps) 
         배송 완료 후 7일 이내 교환·반품 신청 가능 · 단순 변심 반품 배송비 ₩4,000
       </p>
 
-      <div className="mb-6 flex flex-wrap gap-2 text-xs">
+      <div className="mb-6 flex gap-2 overflow-x-auto text-xs">
         {MEMBER_ORDER_STATUS_FILTERS.map((f) => (
           <Link
             key={f.value || "all"}
@@ -90,7 +90,8 @@ export default async function MyOrdersPage({ searchParams }: MyOrdersPageProps) 
               1,
               listParams({ pageSize, status: f.value || undefined }),
             )}
-            className={status === f.value ? mp.pillActive : mp.pill}
+            prefetch={false}
+            className={`shrink-0 ${status === f.value ? mp.pillActive : mp.pill}`}
           >
             {f.label}
           </Link>

@@ -58,13 +58,13 @@ export function ContactPageClient() {
           </div>
 
           <h2 className="mt-14 text-xl font-bold">자주 묻는 질문</h2>
-          <div className="mt-5 flex flex-wrap gap-2">
+          <div className="mt-5 flex gap-2 overflow-x-auto">
             {FAQ_TABS.map((t) => (
               <button
                 key={t}
                 type="button"
                 onClick={() => setTab(t)}
-                className={`rounded-full px-3.5 py-1.5 text-xs transition-colors ${
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs transition-colors ${
                   tab === t
                     ? "border border-[#fbc201] bg-[rgba(251,194,1,0.08)] font-medium text-[#fbc201]"
                     : "border border-[rgba(244,241,234,0.12)] text-[#a8a49b] hover:bg-[rgba(244,241,234,0.06)] hover:text-[#f4f1ea]"

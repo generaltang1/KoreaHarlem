@@ -353,7 +353,7 @@ export function ProductDetailClient({
   ];
 
   return (
-    <div className={`text-[#f4f1ea] ${site.font}`}>
+    <div className={`text-[#f4f1ea] max-md:pb-24 ${site.font}`}>
       <nav className="mb-6 text-[10px] text-[#a8a49b]">
         <Link href="/" className="hover:text-[#f4f1ea]">
           홈
@@ -667,7 +667,7 @@ export function ProductDetailClient({
             </p>
           )}
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          <div className="mt-6 hidden gap-3 sm:grid sm:grid-cols-2">
             <button
               type="button"
               disabled={!purchasable || soldOut}
@@ -700,6 +700,34 @@ export function ProductDetailClient({
                 {wishlisted ? "Wish list ✓" : "Wish list"}
               </button>
             )}
+          </div>
+          {!isTicket && (
+            <button
+              type="button"
+              onClick={toggleWishlist}
+              disabled={wishLoading}
+              className={`${site.ghostBtn} mt-3 w-full sm:hidden`}
+            >
+              {wishlisted ? "Wish list ✓" : "Wish list"}
+            </button>
+          )}
+          <div className="fixed inset-x-0 z-30 grid grid-cols-2 gap-2 border-t border-[#262626] bg-[#0a0a0a] p-3 md:hidden" style={{ bottom: "calc(var(--kh-mobile-tab, 0px) + var(--kh-mobile-player, 0px))" }}>
+            <button
+              type="button"
+              disabled={!purchasable || soldOut}
+              onClick={addAllToCart}
+              className={`${site.ghostBtn} disabled:opacity-40`}
+            >
+              {soldOut ? "Sold out" : "장바구니"}
+            </button>
+            <button
+              type="button"
+              disabled={!purchasable || soldOut}
+              onClick={handleBuyNow}
+              className={`${site.creamBtn} disabled:opacity-40`}
+            >
+              {!purchasable ? "준비 중" : soldOut ? "Sold out" : isTicket ? "바로 예매" : "바로 구매"}
+            </button>
           </div>
         </div>
       </div>

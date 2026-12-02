@@ -14,6 +14,8 @@ const NAV = [
   { href: "/mypage/wishlist", label: "위시리스트" },
   { href: "/mypage/music", label: "My Music" },
   { href: "/mypage/think", label: "내 THINK" },
+  { href: "/mypage/orders", label: "교환 · 반품 신청" },
+  { href: "/contact", label: "고객센터" },
 ] as const;
 
 function isActive(pathname: string, href: string, exact?: boolean) {
@@ -66,7 +68,7 @@ export function MypageShell({
             </nav>
           ) : null}
           <div className="flex flex-col gap-8 lg:flex-row lg:gap-12">
-            <aside className="w-full shrink-0 lg:w-[220px]">
+            <aside className="order-2 w-full shrink-0 lg:order-1 lg:w-[220px]">
               {isMusic ? (
                 <p className="mb-4 text-[24px] font-normal leading-normal text-[#f4f1ea]">
                   마이페이지
@@ -75,16 +77,19 @@ export function MypageShell({
                 <p className="mb-3 text-[11px] font-medium text-[#fbc201]">마이페이지</p>
               )}
               <nav className="flex flex-col gap-[2px]">
-                {NAV.map((item) => {
-                  const active = isActive(
-                    pathname,
-                    item.href,
-                    "exact" in item ? item.exact : false,
+                {NAV.map((item, index) => {
+                  const activeIndex = NAV.findIndex((candidate) =>
+                    isActive(
+                      pathname,
+                      candidate.href,
+                      "exact" in candidate ? candidate.exact : false,
+                    ),
                   );
+                  const active = index === activeIndex;
                   const musicItem = isMusic && item.href === "/mypage/music";
                   return (
                     <Link
-                      key={item.href}
+                      key={item.label}
                       href={item.href}
                       className={
                         isMusic
@@ -118,7 +123,7 @@ export function MypageShell({
               </nav>
             </aside>
 
-            <div className="min-w-0 flex-1">
+            <div className="order-1 min-w-0 flex-1 lg:order-2">
               {title && isMusic ? (
                 <div className="mb-5 flex flex-wrap items-baseline gap-x-3.5 gap-y-1 border-b-2 border-[#f4f1ea] pb-3.5">
                   <h1 className="text-[28px] font-bold leading-normal text-[#f4f1ea] [font-family:var(--font-f-display),var(--font-f-sans),sans-serif] sm:text-[36px]">

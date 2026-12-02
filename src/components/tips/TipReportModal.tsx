@@ -283,13 +283,13 @@ export function TipReportModal({ onClose }: TipReportModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 px-4"
+      className="fixed inset-0 z-[90] flex items-end justify-center bg-black/70 md:items-center md:px-4"
       onClick={() => {
         if (!submitting) onClose();
       }}
     >
       <div
-        className={`relative max-h-[90vh] w-full max-w-[560px] overflow-y-auto text-[#f4f1ea] ${site.glassModal} ${site.font}`}
+        className={`relative max-h-[92vh] w-full max-w-[560px] overflow-y-auto text-[#f4f1ea] max-md:h-[92vh] max-md:max-w-none max-md:rounded-b-none ${site.glassModal} ${site.font}`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sticky top-0 z-10 flex items-center justify-between rounded-t-[20px] border-b border-[rgba(244,241,234,0.12)] bg-[#141414]/95 px-6 py-5 backdrop-blur-[10px]">

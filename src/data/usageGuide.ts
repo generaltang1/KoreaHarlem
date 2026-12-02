@@ -29,7 +29,7 @@ export const usageGuideSections: UsageGuideSection[] = [
   {
     id: "exchange",
     title: "교환/반품안내",
-    paragraphs: ["교환 및 반품 주소 : -"],
+    paragraphs: ["교환 및 반품 주소 : 서울 강서구 강서로29길 77, 지하 1층"],
     listItems: [
       "교환 및 반품이 가능한 경우",
       "계약내용에 관한 서면을 받은 날부터 7일. 단, 그 서면을 받은 때보다 재화 등의 공급이 늦게 이루어진 경우에는 재화 등을 공급받거나 재화 등의 공급이 시작된 날부터 7일 이내",

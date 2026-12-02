@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { usePlayer, usePlayerProgress } from "@/context/PlayerContext";
 import { useDjSet } from "@/context/DjSetContext";
 import type { RepeatMode } from "@/lib/playerPreferences";
@@ -75,11 +76,14 @@ export function MusicPlayer() {
   } = usePlayer();
   const { currentTime, duration } = usePlayerProgress();
   const { isPlaying: djPlaying } = useDjSet();
+  const pathname = usePathname() || "";
+  const aboveMobileTabs = !pathname.startsWith("/admin");
 
   const supportsAppVolume = useSupportsAppVolume();
   const prevTrackId = useRef<string | null>(null);
   const countedPlayIds = useRef<Set<string>>(new Set());
   const [panelOpen, setPanelOpen] = useState(false);
+  const [nowPlaying, setNowPlaying] = useState(false);
   const displayVolume = isMuted || volume <= 0 ? 0 : volume;
   const progress = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
 
@@ -87,6 +91,7 @@ export function MusicPlayer() {
     if (!currentTrack) {
       prevTrackId.current = null;
       setPanelOpen(false);
+      setNowPlaying(false);
       return;
     }
     if (!audioRef.current) return;
@@ -108,7 +113,24 @@ export function MusicPlayer() {
     else audioRef.current.pause();
   }, [isPlaying, audioRef, currentTrack]);
 
-  if (!currentTrack || djPlaying) return null;
+  const playerVisible = Boolean(currentTrack) && !djPlaying;
+  useEffect(() => {
+    const root = document.documentElement;
+    if (playerVisible && aboveMobileTabs) root.style.setProperty("--kh-mobile-player", "67px");
+    else root.style.setProperty("--kh-mobile-player", "0px");
+    return () => root.style.setProperty("--kh-mobile-player", "0px");
+  }, [playerVisible, aboveMobileTabs]);
+
+  useEffect(() => {
+    if (!nowPlaying) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [nowPlaying]);
+
+  if (!playerVisible) return null;
 
   const albumLink = currentTrack.albumId ? `/music/album/${currentTrack.albumId}` : null;
   const subtitle = currentTrack.albumTitle
@@ -148,7 +170,89 @@ export function MusicPlayer() {
   );
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 text-[#f4f1ea] [font-family:var(--font-f-sans),var(--font-geist-sans),sans-serif]">
+    <div
+      className={`fixed left-0 right-0 z-50 text-[#f4f1ea] [font-family:var(--font-f-sans),var(--font-geist-sans),sans-serif] ${
+        aboveMobileTabs ? "bottom-[var(--kh-mobile-tab,0px)] md:bottom-0" : "bottom-0"
+      }`}
+    >
+      {nowPlaying ? (
+        <div className="fixed inset-0 z-[60] flex flex-col bg-[#0a0a0a] text-[#f4f1ea] md:hidden">
+          <div className="flex h-12 items-center justify-between px-3">
+            <button type="button" onClick={() => setNowPlaying(false)} className="px-2 text-sm text-[#a8a49b]" aria-label="재생 화면 닫기">
+              닫기
+            </button>
+            <p className="text-[11px] tracking-[0.14em] text-[#6e6b65]">NOW PLAYING</p>
+            <button type="button" onClick={close} className="px-2 text-sm text-[#a8a49b]" aria-label="재생 종료">
+              종료
+            </button>
+          </div>
+          <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 pb-8">
+            <div className="relative mt-4 h-56 w-56 overflow-hidden rounded-[8px] bg-[#151515]">
+              {currentTrack.cover_url ? (
+                <Image src={currentTrack.cover_url} alt="" fill className="object-cover" sizes="224px" />
+              ) : null}
+            </div>
+            <p className="mt-6 w-full truncate text-center text-lg font-semibold">{currentTrack.title}</p>
+            <p className="mt-1 w-full truncate text-center text-sm text-[#a8a49b]">{subtitle}</p>
+            <div className="mt-6 flex w-full items-center gap-2">
+              <span className="w-10 shrink-0 font-mono text-[10px] tabular-nums text-[#6e6b65]">{formatTime(currentTime)}</span>
+              <div
+                role="slider"
+                aria-label="재생 위치"
+                aria-valuemin={0}
+                aria-valuemax={duration || 0}
+                aria-valuenow={currentTime}
+                className="relative h-3 flex-1 cursor-pointer py-1"
+                onClick={seekFromClick}
+              >
+                <div className="h-[3px] overflow-hidden rounded-[2px] bg-[rgba(244,241,234,0.15)]">
+                  <div className="h-full rounded-[2px] bg-[#f4f1ea]" style={{ width: `${progress}%` }} />
+                </div>
+              </div>
+              <span className="w-10 shrink-0 text-right font-mono text-[10px] tabular-nums text-[#6e6b65]">{formatTime(duration)}</span>
+            </div>
+            <div className="mt-6 flex items-center gap-6">
+              <button type="button" onClick={toggleShuffle} className={isShuffle ? "text-[#FBC201]" : "text-[#a8a49b]"} aria-label={isShuffle ? "셔플 끄기" : "셔플 켜기"} aria-pressed={isShuffle}>
+                <PlayerShuffleIcon />
+              </button>
+              <button type="button" onClick={playPrev} disabled={!hasPrev && currentTime <= 3} className="text-[#f4f1ea] disabled:opacity-30" aria-label="이전 곡">
+                <svg width="22" height="22" viewBox="0 0 14 14" fill="currentColor"><path d="M2 2v10M11 3.5L5 7l6 3.5V3.5z" /></svg>
+              </button>
+              <button type="button" onClick={isPlaying ? pause : play} className="flex h-14 w-14 items-center justify-center rounded-full bg-[#f4f1ea] text-black" aria-label={isPlaying ? "일시정지" : "재생"}>
+                {isPlaying ? <span className="text-sm leading-none">❚❚</span> : <span className="ml-0.5 text-sm leading-none">▶</span>}
+              </button>
+              <button type="button" onClick={playNext} disabled={!hasNext} className="text-[#f4f1ea] disabled:opacity-30" aria-label="다음 곡">
+                <svg width="22" height="22" viewBox="0 0 14 14" fill="currentColor"><path d="M12 2v10M3 3.5L9 7 3 10.5V3.5z" /></svg>
+              </button>
+              <button type="button" onClick={cycleRepeat} className={repeatMode !== "off" ? "text-[#FBC201]" : "text-[#a8a49b]"} aria-label={repeatAriaLabel(repeatMode)}>
+                <PlayerRepeatIcon mode={repeatMode} />
+              </button>
+            </div>
+            {albumLink ? (
+              <Link href={albumLink} prefetch={false} onClick={() => setNowPlaying(false)} className="mt-6 text-xs text-[#FBC201]">
+                앨범 보기
+              </Link>
+            ) : null}
+            <ul className="mt-6 w-full border-t border-[#262626]">
+              {queue.map((t, i) => (
+                <li key={`${t.id}-${i}`}>
+                  <button
+                    type="button"
+                    onClick={() => playQueue(queue, i)}
+                    className={`flex w-full items-center gap-2 py-2.5 text-left text-sm ${i === queueIndex ? "text-[#f4f1ea]" : "text-[#a8a49b]"}`}
+                  >
+                    <span className="w-6 shrink-0 font-mono text-[10px] text-[#6e6b65]">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="min-w-0 flex-1 truncate">{t.title}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {currentTrack.description?.trim() ? (
+              <p className="mt-4 w-full whitespace-pre-wrap text-xs leading-relaxed text-[#a8a49b]">{currentTrack.description.trim()}</p>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
       {panelOpen ? (
         <div className="border-b border-[rgba(244,241,234,0.12)] bg-[#151515]">
           <div className="mx-auto grid max-h-[min(42vh,360px)] max-w-[1280px] overflow-hidden md:grid-cols-2">
@@ -201,10 +305,10 @@ export function MusicPlayer() {
             <span className="block h-full rounded-[2px] bg-[#f4f1ea]" style={{ width: `${progress}%` }} />
           </button>
           <div className="flex h-16 items-center gap-3 px-3">
-            <button type="button" onClick={() => setPanelOpen((v) => !v)} className="shrink-0" aria-label="가사 · 트랙리스트" aria-expanded={panelOpen}>
+            <button type="button" onClick={() => setNowPlaying(true)} className="shrink-0" aria-label="재생 화면">
               {cover}
             </button>
-            <button type="button" onClick={() => setPanelOpen((v) => !v)} className="min-w-0 flex-1 text-left">
+            <button type="button" onClick={() => setNowPlaying(true)} className="min-w-0 flex-1 text-left">
               {titleBlock}
             </button>
             <button type="button" onClick={playPrev} disabled={!hasPrev && currentTime <= 3} className="flex h-9 w-9 shrink-0 items-center justify-center text-[#f4f1ea] disabled:opacity-30" aria-label="이전 곡">

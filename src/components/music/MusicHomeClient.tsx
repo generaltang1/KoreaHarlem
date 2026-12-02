@@ -158,7 +158,28 @@ export function MusicHomeClient({
         <div className="absolute left-[48%] top-[6%] h-[1.5px] w-[160px] rotate-[-22deg] bg-gradient-to-r from-transparent via-[rgba(255,255,255,0.2)] to-[rgba(255,255,255,0.7)] shadow-[0_0_6px_rgba(199,214,245,0.6)]" />
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-[1280px] flex-col gap-14 px-4 pb-28 pt-10 sm:gap-[72px] sm:px-8 md:px-10 lg:px-14">
+      <div className="relative mx-auto flex w-full max-w-[1280px] flex-col gap-14 px-4 pb-28 pt-6 sm:gap-[72px] sm:px-8 sm:pt-10 md:px-10 lg:px-14">
+        <nav className="flex gap-2 overflow-x-auto md:hidden" aria-label="뮤직 바로가기">
+          {[
+            { href: "/music", label: "전체" },
+            { href: "/artists", label: "아티스트" },
+            { href: "/music/albums", label: "앨범" },
+            { href: "/music/dj-set", label: "DJ SET" },
+          ].map((chip) => (
+            <Link
+              key={chip.href}
+              href={chip.href}
+              prefetch={false}
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-xs ${
+                chip.href === "/music"
+                  ? "border-[#f4f1ea] bg-[#f4f1ea] font-semibold text-[#0a0a0a]"
+                  : "border-[#3a3a3a] text-[#a8a49b]"
+              }`}
+            >
+              {chip.label}
+            </Link>
+          ))}
+        </nav>
         <HeroSelects />
 
         <NewReleasesSection
@@ -377,7 +398,33 @@ function NewReleasesSection({
       {albums.length === 0 ? (
         <p className={`text-sm ${m.muted}`}>등록된 앨범이 없습니다.</p>
       ) : (
-        <div className="grid grid-cols-2 gap-5 md:grid-cols-4 md:gap-6">
+        <>
+        <ul className="flex flex-col md:hidden">
+          {albums.map((album) => (
+            <li key={album.id} className="border-b border-[#262626]">
+              <div className="flex items-center gap-3 py-3">
+                <Link href={`/music/album/${album.id}`} prefetch={false} className="relative h-[52px] w-[52px] shrink-0 overflow-hidden bg-[#151515]">
+                  {album.cover_url ? (
+                    <SmartImage src={album.cover_url} alt="" fill sizes="52px" className="object-cover" />
+                  ) : null}
+                </Link>
+                <Link href={`/music/album/${album.id}`} prefetch={false} className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-[#f4f1ea]">{album.title}</p>
+                  <p className="truncate text-xs text-[#a8a49b]">{album.artist}</p>
+                </Link>
+                <button
+                  type="button"
+                  aria-label={`${album.title} 재생`}
+                  onClick={() => onPlay(album.id)}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center text-[#f4f1ea]"
+                >
+                  ▶
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden grid-cols-2 gap-5 md:grid md:grid-cols-4 md:gap-6">
           {albums.map((album, index) => (
             <article key={album.id} className="group flex flex-col gap-3">
               <div className="relative aspect-square w-full overflow-hidden rounded-[6px] bg-[#151515]">
@@ -423,6 +470,7 @@ function NewReleasesSection({
             </article>
           ))}
         </div>
+        </>
       )}
     </section>
   );
@@ -601,14 +649,14 @@ function ArtistsStrip({ artists }: { artists: DbArtist[] }) {
       {artists.length === 0 ? (
         <p className={`text-sm ${m.muted}`}>등록된 아티스트가 없습니다.</p>
       ) : (
-        <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-5">
+        <div className="flex gap-4 overflow-x-auto md:grid md:grid-cols-5 md:gap-6 md:overflow-visible">
           {artists.slice(0, 5).map((artist) => (
             <Link
               key={artist.id}
               href={`/artists/${artist.id}`}
-              className="group flex flex-col items-center gap-2.5 text-center"
+              className="group flex w-[76px] shrink-0 flex-col items-center gap-2.5 text-center md:w-auto"
             >
-              <div className="relative h-[120px] w-[120px] overflow-hidden rounded-full border border-[#2e2e2e] bg-[#151515] transition group-hover:border-[#FBC201] sm:h-[140px] sm:w-[140px] md:h-[150px] md:w-[150px]">
+              <div className="relative h-[72px] w-[72px] overflow-hidden rounded-full border border-[#2e2e2e] bg-[#151515] transition group-hover:border-[#FBC201] md:h-[150px] md:w-[150px]">
                 {artist.image_url ? (
                   <Image
                     src={artist.image_url}

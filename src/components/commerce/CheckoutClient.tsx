@@ -509,7 +509,7 @@ export function CheckoutClient() {
     <form
       ref={formRef}
       onSubmit={handlePay}
-      className="mx-auto grid max-w-5xl gap-8 text-neutral-100 lg:grid-cols-[1fr_360px]"
+      className="mx-auto grid max-w-5xl gap-8 text-neutral-100 max-md:pb-24 lg:grid-cols-[1fr_360px]"
     >
       <div className="space-y-6">
       <h1 className="text-2xl font-bold tracking-tight">주문 · 결제</h1>
@@ -783,7 +783,7 @@ export function CheckoutClient() {
           <button
             type="submit"
             disabled={loading || ratesSource === "loading"}
-            className="mt-5 w-full rounded-[8px] bg-[#f4f1ea] py-3.5 text-sm font-semibold text-[#0a0a0a] transition-opacity hover:opacity-90 disabled:opacity-50"
+            className="mt-5 w-full rounded-[8px] bg-[#f4f1ea] py-3.5 text-sm font-semibold text-[#0a0a0a] transition-opacity hover:opacity-90 disabled:opacity-50 max-md:fixed max-md:inset-x-4 max-md:bottom-[calc(var(--kh-mobile-tab,0px)+var(--kh-mobile-player,0px)+12px)] max-md:z-30 max-md:mt-0 max-md:w-auto"
           >
             {loading
               ? "결제 준비 중..."

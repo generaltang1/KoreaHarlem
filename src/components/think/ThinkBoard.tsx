@@ -210,7 +210,37 @@ export function ThinkBoard() {
         </div>
       </div>
 
-      <div className={`${mp.card} overflow-x-auto`}>
+      <div className={`${mp.card} md:hidden`}>
+        {loading ? (
+          <p className={`px-4 py-16 text-center text-xs ${mp.muted}`}>불러오는 중…</p>
+        ) : loadError ? (
+          <p className="px-4 py-16 text-center text-xs text-rose-300">{loadError}</p>
+        ) : posts.length === 0 ? (
+          <p className={`px-4 py-16 text-center text-xs ${mp.muted}`}>게시글이 없습니다.</p>
+        ) : (
+          <ul className="divide-y divide-[rgba(244,241,234,0.08)]">
+            {posts.map((post) => (
+              <li key={post.id}>
+                <Link href={`/think/${post.id}`} prefetch={false} className="block px-4 py-3.5">
+                  <p className={`text-[10px] font-medium ${mp.yellow}`}>
+                    {post.is_notice ? "공지" : post.flair ? `[${post.flair}]` : "THINK"}
+                  </p>
+                  <p className="mt-1 text-sm text-[#f4f1ea]">
+                    {post.title}
+                    {(post.comment_count ?? 0) > 0 ? (
+                      <span className={`ml-1.5 text-[11px] ${mp.tertiary}`}>[{post.comment_count}]</span>
+                    ) : null}
+                  </p>
+                  <p className={`mt-1 text-[11px] ${mp.muted}`}>
+                    {post.author_display} · {formatThinkDate(post.created_at)} · 조회 {post.view_count} · ♥ {post.recommend_count}
+                  </p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div className={`${mp.card} hidden overflow-x-auto md:block`}>
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead className="border-b border-[rgba(244,241,234,0.12)] text-[10px] uppercase tracking-[0.14em] text-[#6e6b65]">
             <tr>
