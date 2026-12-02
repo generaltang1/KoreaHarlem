@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1900px;background:#0b0b0d;color:#eee;font-family:"Noto Sans CJK KR","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;display:flex}
+#mock{width:1440px;position:relative;border-right:1px solid #2a2a2e}
+#panel{width:460px;position:relative;background:#f4f2ee;color:#1a1a1a}
+.ptitle{padding:36px 32px 20px;border-bottom:2px solid #1a1a1a}
+.ptitle h1{font-size:26px;font-weight:900;letter-spacing:-.5px}
+.ptitle p{font-size:13px;color:#666;margin-top:6px;line-height:1.6}
+.note{position:absolute;left:24px;right:24px;background:#fff;border:1px solid #ddd;border-left:4px solid #ff3d7f;border-radius:8px;padding:14px 16px}
+.note h4{font-size:15px;font-weight:800;display:flex;gap:8px;align-items:center}
+.note h4 i{font-style:normal;background:#ff3d7f;color:#fff;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;flex:none}
+.note p{font-size:12.5px;color:#444;line-height:1.65;margin-top:6px}
+.note b{color:#d1145a}
+.box{position:absolute;border:2px solid #ff3d7f;border-radius:10px;z-index:45;pointer-events:none}
+.pin{position:absolute;width:28px;height:28px;border-radius:50%;background:#ff3d7f;color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center;z-index:50;box-shadow:0 0 0 4px rgba(255,61,127,.25)}
+a{color:inherit;text-decoration:none}
+/* header */
+header{height:64px;display:flex;align-items:center;padding:0 40px;border-bottom:1px solid #222;position:relative;z-index:20;background:#0b0b0d}
+.logo{font-weight:900;font-size:24px;letter-spacing:-1px;margin-right:48px}
+nav{display:flex;gap:30px;font-size:14px;color:#cfcfcf;letter-spacing:.5px}
+nav span{position:relative}
+nav .about{color:#ffc93c;font-weight:700}
+.right{margin-left:auto;display:flex;align-items:center;gap:10px;position:relative}
+.my{height:36px;padding:0 14px;border:1px solid #444;border-radius:18px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.my .dot{background:#ffc93c;color:#111;border-radius:9px;font-size:11px;padding:0 6px}
+.dd{position:absolute;right:0;top:46px;width:200px;background:#1a1a1e;border:1px solid #333;border-radius:10px;padding:8px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.dd div{padding:9px 10px;border-radius:6px;display:flex;justify-content:space-between;color:#ddd}
+.dd .hl{background:#2a2a30;color:#fff}
+.dd em{font-style:normal;color:#ffc93c;font-size:11px;font-weight:700}
+.sub{position:absolute;top:44px;left:-14px;background:#1a1a1e;border:1px solid #333;border-radius:10px;padding:8px;width:150px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.sub div{padding:8px 10px;color:#ddd;border-radius:6px}
+.sub .new{color:#ffc93c}
+/* player */
+.player{height:52px;background:#151518;border-bottom:1px solid #2a2a2e;display:flex;align-items:center;padding:0 40px;gap:14px;position:relative;z-index:10}
+.live{font-size:11px;font-weight:800;color:#ff4d5e;display:flex;align-items:center;gap:6px;letter-spacing:1px}
+.live:before{content:"";width:7px;height:7px;border-radius:50%;background:#ff4d5e}
+.art{width:32px;height:32px;border-radius:5px;background:linear-gradient(135deg,#6a3a5a,#2a2a40)}
+.trk b{font-size:13px}.trk span{font-size:12px;color:#999;margin-left:8px}
+.ctrl{margin:0 auto;display:flex;align-items:center;gap:16px;font-size:15px}
+.play{width:30px;height:30px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-size:12px}
+.bar{width:320px;height:3px;background:#333;position:relative}.bar:after{content:"";position:absolute;left:0;top:0;height:3px;width:12%;background:#fff}
+.time{font-size:11px;color:#999;font-family:monospace}
+/* hero */
+.hero{position:relative;height:500px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+canvas{position:absolute;inset:0;opacity:.4}
+.hero>.in{position:relative;display:flex;flex-direction:column;align-items:center}
+.eyebrow{font-size:12px;letter-spacing:3px;color:#ffc93c;font-weight:700;margin-bottom:14px}
+h1.t{font-size:64px;font-weight:900;letter-spacing:-3px}
+.desc{margin-top:12px;font-size:16px;color:#aaa}
+.bigsearch{margin-top:32px;width:680px;height:62px;border-radius:31px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,201,60,.6);display:flex;align-items:center;padding:0 8px 0 26px;font-size:16px;color:#999;gap:12px;box-shadow:0 0 40px rgba(255,201,60,.12)}
+.bigsearch b{margin-left:auto;background:#ffc93c;color:#111;height:46px;padding:0 26px;border-radius:23px;display:grid;place-items:center;font-size:15px}
+.tagbar{margin-top:18px;display:flex;gap:8px;align-items:center}
+.tagbar small{color:#777;font-size:12px;margin-right:4px}
+.chip{padding:7px 14px;border:1px solid #3a3a3e;border-radius:16px;font-size:13px;color:#ddd;background:rgba(0,0,0,.45)}
+.chip.on{background:#ffc93c;color:#111;border-color:#ffc93c;font-weight:700}
+/* anchor */
+.anchor{position:relative;z-index:9;height:56px;background:rgba(18,18,22,.96);border-top:1px solid #2a2a2e;border-bottom:1px solid #2a2a2e;display:flex;align-items:center;justify-content:center;gap:6px}
+.anchor a{padding:8px 18px;border-radius:18px;font-size:14px;color:#aaa;font-weight:600}
+.anchor a.on{background:#fff;color:#111}
+.anchor .num{font-size:11px;color:#666;margin-right:4px}
+section{padding:56px 40px 16px}
+.sh{display:flex;align-items:baseline;margin-bottom:22px;gap:12px}
+.sh .no{font-size:13px;color:#ffc93c;font-weight:800;font-family:monospace}
+.sh h2{font-size:26px;font-weight:900}
+.sh span{color:#777;font-size:14px}
+.sh a{margin-left:auto;color:#aaa;font-size:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.th{border-radius:10px;background:linear-gradient(135deg,#3a1d2b,#141418);aspect-ratio:4/3}
+.c2 .th{background:linear-gradient(135deg,#1d2b3a,#141418)}.c3 .th{background:linear-gradient(135deg,#3a331d,#141418)}.c4 .th{background:linear-gradient(135deg,#1d3a2a,#141418)}
+.tag{display:inline-block;margin-top:12px;font-size:12px;color:#ffc93c;font-weight:700}
+.card h3{font-size:15px;margin-top:5px;font-weight:700;line-height:1.4}
+.card p{font-size:12px;color:#888;margin-top:4px}
+.filt{display:flex;gap:8px;margin-bottom:18px}
+/* party */
+.party{display:grid;grid-template-columns:420px 1fr;gap:28px}
+.poster{aspect-ratio:3/4;border-radius:12px;background:linear-gradient(160deg,#5a1f3a,#1a1020 70%);position:relative}
+.poster span{position:absolute;left:18px;bottom:18px;font-weight:900;font-size:26px;line-height:1.1}
+.pinfo{background:#141418;border:1px solid #26262b;border-radius:12px;padding:22px;display:flex;flex-direction:column}
+.pinfo h3{font-size:19px;font-weight:800;line-height:1.4}
+.meta{display:grid;grid-template-columns:70px 1fr;gap:8px 12px;font-size:13px;margin-top:14px;color:#ccc}
+.meta dt{color:#777}
+.tt{margin-top:18px;border:1px solid #2a2a2e;border-radius:10px;overflow:hidden;flex:1;display:flex;flex-direction:column}
+.tthead{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#1b1b20;font-size:13px;font-weight:700}
+.tthead span{color:#ffc93c;font-size:12px}
+.ttbody{position:relative;height:300px;overflow:hidden}
+.row{display:grid;grid-template-columns:120px 1fr 80px;align-items:center;padding:0 16px;height:60px;border-bottom:1px solid #222;font-size:14px}
+.row .tm{font-family:monospace;color:#999;font-size:13px}
+.row .nm b{display:block}.row .nm small{color:#777;font-size:12px}
+.row .st{font-size:11px;text-align:right;color:#666}
+.row.now{background:linear-gradient(90deg,rgba(255,61,94,.18),transparent);border-left:3px solid #ff4d5e}
+.row.now .st{color:#ff4d5e;font-weight:800}
+.row.brk{color:#666}
+.fade{position:absolute;left:0;right:10px;bottom:0;height:60px;background:linear-gradient(transparent,#141418)}
+.sb{position:absolute;right:3px;top:6px;width:5px;height:288px;background:#222;border-radius:3px}
+.sb:after{content:"";position:absolute;left:0;top:70px;width:5px;height:110px;background:#888;border-radius:3px}
+.tthint{text-align:center;font-size:12px;color:#888;padding:8px;background:#1b1b20}
+.btn{height:48px;border-radius:8px;display:grid;place-items:center;font-size:15px;font-weight:800;background:#ffc93c;color:#111;margin-top:16px}
+/* think */
+.think li{list-style:none;display:grid;grid-template-columns:40px 1fr 140px 90px 90px;padding:15px 8px;border-bottom:1px solid #222;font-size:14px;align-items:center}
+.think li .n{color:#ffc93c;font-family:monospace}
+.think li .s{color:#777;font-size:12px}
+.wbtn{border:1px solid #555;padding:6px 14px;border-radius:16px;font-size:13px;color:#fff}
+/* selects */
+.shelf{display:flex;gap:18px}
+.lp{width:250px}.lp .cv{aspect-ratio:1;border-radius:6px;background:linear-gradient(135deg,#2a2a40,#111);box-shadow:6px 6px 0 #1c1c22}
+.lp:nth-child(2) .cv{background:linear-gradient(135deg,#40202a,#111)}.lp:nth-child(3) .cv{background:linear-gradient(135deg,#203a40,#111)}.lp:nth-child(4) .cv{background:linear-gradient(135deg,#3a3a20,#111)}.lp:nth-child(5) .cv{background:linear-gradient(135deg,#302040,#111)}
+.lp h3{font-size:14px;margin-top:14px}.lp p{font-size:12px;color:#888}
+.price{font-size:14px;font-weight:800;margin-top:6px}
+.so{font-size:11px;color:#ff4d5e;margin-left:6px;font-weight:700}
+/* report */
+.report{background:#141418;border:1px solid #26262b;border-radius:14px;padding:30px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.f label{display:block;font-size:13px;color:#bbb;margin-bottom:8px;font-weight:600}
+.f label em{color:#ff4d5e;font-style:normal}
+.inp{height:46px;border:1px solid #333;border-radius:8px;background:#0e0e11;padding:0 14px;display:flex;align-items:center;font-size:14px;color:#666}
+.f.nick .inp{border:2px solid #ff3d7f;color:#ccc}
+.badge{background:#ff3d7f;color:#fff;font-size:10px;padding:2px 7px;border-radius:8px;margin-left:6px;font-weight:800}
+.ta{height:120px;align-items:flex-start;padding-top:12px}
+.drop{height:120px;border:1.5px dashed #444;border-radius:8px;display:grid;place-items:center;font-size:13px;color:#777;text-align:center}
+.full{grid-column:1/3}
+.submit{height:52px;border-radius:8px;background:#fff;color:#111;font-weight:800;display:grid;place-items:center;font-size:15px}
+footer{margin-top:64px;padding:36px 40px 48px;border-top:1px solid #222;display:flex;gap:26px;font-size:13px;color:#888;align-items:center}
+footer .cur{margin-left:auto;border:1px solid #333;padding:6px 12px;border-radius:6px;color:#bbb}
+</style></head><body>
+<div id="mock">
+
+<header>
+  <div class="logo">koreaharlem</div>
+  <nav>
+    <span>STORE</span><span>MUSIC</span>
+    <span id="mag">MAGAZINE
+    </span>
+    <span>HELP</span><span class="about">ABOUT</span>
+  </nav>
+  <div class="right" id="myw">
+    <div class="my">👤 MY <span class="dot">2</span></div>
+  </div>
+</header>
+
+<div class="player" id="pl">
+  <span class="live">ON AIR · DJ SET</span><div class="art"></div>
+  <div class="trk"><b>큰형님 이태행</b><span>stilnoxparty</span></div>
+  <div class="ctrl"><span>⏮</span><span class="play">▶</span><span>⏭</span><span class="time">0:01</span><div class="bar"></div><span class="time">2:33</span></div>
+  <span style="font-size:12px;color:#aaa">☰ 다음 곡　🔊 ━━○</span>
+</div>
+
+<div class="hero">
+  <canvas id="c" width="1440" height="500"></canvas>
+  <div class="in">
+    <div class="eyebrow">KOREAN 오락 ARCHIVE</div>
+    <h1 class="t">코리아할렘개거지소굴</h1>
+    <p class="desc">대한민국의 일상 속 가벼운 문화와 현상을 기록합니다</p>
+    <div class="bigsearch" id="srch">🔍 (안)건강한 파티 문화를 지향합니다. <b>검색</b></div>
+    <div class="tagbar" id="tags"><small>인기 태그</small>
+      <span class="chip on">#파티</span><span class="chip">#힙합</span><span class="chip">#DJ SET</span><span class="chip">#패션</span><span class="chip">#타투</span><span class="chip">#티켓</span><span class="chip">#굿즈</span><span class="chip">#인터뷰</span>
+    </div>
+  </div>
+</div>
+
+<div class="anchor" id="anc">
+  <a class="on"><span class="num">01</span>MAGAZINE</a><a><span class="num">02</span>PARTY</a><a><span class="num">03</span>THINK</a><a><span class="num">04</span>SELECTS</a><a><span class="num">05</span>암시장</a><a><span class="num">06</span>제보하기</a>
+</div>
+
+<section>
+  <div class="sh"><span class="no">01</span><h2>MAGAZINE</h2><span>Kulture · 떠돌이말</span><a>매거진 전체 →</a></div>
+  <div class="filt"><span class="chip on">전체</span><span class="chip">Culture</span><span class="chip">News</span><span class="chip">THINK</span></div>
+  <div class="grid4">
+    <div class="card"><div class="th"></div><span class="tag">CULTURE · 음악</span><h3>DJ Dream Dog, HARD RUB의 밤</h3><p>2026.11.28</p></div>
+    <div class="card c2"><div class="th"></div><span class="tag">NEWS</span><h3>X-MAS PARTY 2026 라인업 공개</h3><p>2026.11.25</p></div>
+    <div class="card c3"><div class="th"></div><span class="tag">CULTURE · 패션</span><h3>을지로 빈티지 씬 리포트</h3><p>2026.11.20</p></div>
+    <div class="card c4"><div class="th"></div><span class="tag">CULTURE · 타투</span><h3>거리의 잉크, 타투이스트 인터뷰</h3><p>2026.11.14</p></div>
+  </div>
+</section>
+
+<section id="party">
+  <div class="sh"><span class="no">02</span><h2>PARTY</h2><span>라이브 · 에프터파티 · 클럽 나이트</span><a>티켓 전체 →</a></div>
+  <div class="party">
+    <div class="poster"><span>X-MAS<br>PARTY 2026</span></div>
+    <div class="pinfo">
+      <h3>[12.25] KOREAHARLEM PRESENTS. X-MAS PARTY 2026</h3>
+      <dl class="meta"><dt>일시</dt><dd>2026.12.25 (금) 18:00 – 익일 04:00</dd><dt>장소</dt><dd>서울 마포구 (추후 공지)</dd><dt>관람</dt><dd>19세 이상</dd><dt>가격</dt><dd>₩30,000</dd></dl>
+      <div class="tt" id="tt">
+        <div class="tthead">LINE-UP & TIMETABLE <span>● 22:40 현재</span></div>
+        <div class="ttbody">
+          <div class="row brk"><span class="tm">18:00 – 19:00</span><span class="nm"><b>DOOR OPEN</b></span><span class="st">종료</span></div>
+          <div class="row"><span class="tm">19:00 – 20:00</span><span class="nm"><b>최유준</b><small>LIVE</small></span><span class="st">종료</span></div>
+          <div class="row"><span class="tm">20:00 – 21:30</span><span class="nm"><b>MC 꼴찌</b><small>LIVE</small></span><span class="st">종료</span></div>
+          <div class="row now"><span class="tm">21:30 – 23:00</span><span class="nm"><b>DJ Dream Dog</b><small>DJ SET</small></span><span class="st">● NOW</span></div>
+          <div class="row"><span class="tm">23:00 – 00:30</span><span class="nm"><b>뱃사공</b><small>LIVE</small></span><span class="st">예정</span></div>
+          <div class="row"><span class="tm">00:30 – 04:00</span><span class="nm"><b>ALL NIGHT LONG</b><small>B2B</small></span><span class="st">예정</span></div>
+          <div class="fade"></div><div class="sb"></div>
+        </div>
+        <div class="tthint">▲▼ 스크롤로 전체 시간대 확인 · 현재 공연 자동 포커스</div>
+      </div>
+      <div class="btn">예매하기 →</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sh"><span class="no">03</span><h2>THINK</h2><span>익명이지만 책임은 있습니다 · MAGAZINE 하위로 편입</span><a class="wbtn">✎ 글쓰기</a><a style="margin-left:14px">THINK 전체 →</a></div>
+  <ul class="think">
+    <li><span class="n">01</span><span>행운의 부적</span><span class="s">호모루덴스</span><span class="s">26.11.30</span><span class="s">▲1 · 💬1</span></li>
+    <li><span class="n">02</span><span>행복하자</span><span class="s">harlem kor</span><span class="s">26.11.14</span><span class="s">▲0 · 💬0</span></li>
+    <li><span class="n">03</span><span>팔로워 100만명 기원</span><span class="s">독보지</span><span class="s">26.10.12</span><span class="s">▲1 · 💬1</span></li>
+    <li><span class="n">04</span><span>오늘날씨좋네여</span><span class="s">yz</span><span class="s">26.09.14</span><span class="s">▲2 · 💬1</span></li>
+  </ul>
+</section>
+
+<section>
+  <div class="sh"><span class="no">04</span><h2>SELECTS</h2><span>코리아할렘 셀렉츠 · SHELF 5 RECORDS</span><a>전체 디스코그래피 →</a></div>
+  <div class="shelf">
+    <div class="lp"><div class="cv"></div><h3>SWAG REGULAR SHOW</h3><p>MC 꼴찌</p></div>
+    <div class="lp"><div class="cv"></div><h3>HARD RUB VOL.2</h3><p>DJ Dream Dog</p></div>
+    <div class="lp"><div class="cv"></div><h3>HARD RUB VOL.1</h3><p>DJ Dream Dog</p></div>
+    <div class="lp"><div class="cv"></div><h3>Essential Mix</h3><p>DJ Dream Dog</p></div>
+    <div class="lp"><div class="cv"></div><h3>You A Waste</h3><p>DJ Dream Dog</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sh"><span class="no">05</span><h2>암시장</h2><span>굿즈 · 음반 · 티켓</span><a>암시장 전체 보기 →</a></div>
+  <div class="grid4">
+    <div class="card"><div class="th"></div><h3>독보지 1집 악질</h3><p class="price">₩20,000</p></div>
+    <div class="card c2"><div class="th"></div><h3>[12.25] X-MAS PARTY 2026</h3><p class="price">₩30,000</p></div>
+    <div class="card c3"><div class="th"></div><h3>코리아할렘 프로필 그립톡</h3><p class="price">₩15,000</p></div>
+    <div class="card c4"><div class="th"></div><h3>[07.18] 전국파티투어 : 양양</h3><p class="price" style="color:#666">₩0 <span class="so">판매 종료</span></p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sh"><span class="no">06</span><h2>제보하기</h2><span>검토 후 공식 아카이브 및 매거진에 업로드됩니다 · 로그인 없이 익명</span></div>
+  <div class="report" id="rep">
+    <div class="f nick"><label>별명 / NICKNAME <em>*</em><span class="badge">NEW</span></label><div class="inp">게시 시 표시될 별명 (2~12자)</div></div>
+    <div class="f"><label>위치 / SPOT <em>*</em></label><div class="inp">예) 홍대 놀이터 앞</div></div>
+    <div class="f full"><label>상황 / STORY <em>*</em></label><div class="inp ta">무슨 일이 있었는지 자유롭게 적어주세요</div></div>
+    <div class="f"><label>비밀번호 (수정·삭제용) <em>*</em></label><div class="inp">숫자 4자리 이상</div></div>
+    <div class="f"><label>첨부 (최대 5개 · 50MB)</label><div class="drop">⬆ 파일을 드래그하거나 클릭<br>JPG, PNG, MP4, MOV</div></div>
+    <div class="full submit">제보 제출하기 →</div>
+  </div>
+</section>
+
+<footer>
+  <span>고객센터</span><span>이용안내</span><span>FAQ</span><span>사업자 정보</span><span>이용약관</span><span>개인정보처리방침</span>
+</footer>
+</div>
+
+<div id="panel">
+  <div class="ptitle"><h1>메인 화면 설계</h1><p>정의: 커뮤니티 · 종합 플랫폼<br>기준: 2026.12.01 korea-harlem.vercel.app 검수</p></div>
+</div>
+
+<script>
+// particles
+const c=document.getElementById('c'),x=c.getContext('2d');let s=7;const r=()=>{s=(s*9301+49297)%233280;return s/233280};
+for(let i=0;i<2400;i++){const cx=720+(r()-.5)*1400*Math.pow(r(),1.2),cy=250+(r()-.5)*320*Math.pow(r(),1.6);const sz=r()<.03?7:r()*3+1;x.fillStyle=`rgba(${220+r()*35|0},${90+r()*70|0},${120+r()*40|0},${.4+r()*.6})`;x.fillRect(cx,cy,sz,sz);}
+// notes
+const N=[
+ ['mag','GNB 재구성 (IA)','STORE · MUSIC · MAGAZINE · HELP · <b>ABOUT</b><br>· THINK는 단독 메뉴 삭제 → <b>MAGAZINE 하위로 편입</b><br>· MAGAZINE 「전체기사」 삭제 (Culture·News·THINK)<br>· HELP: 고객센터·이용안내만 유지<br>· About은 브랜드 아이덴티티 영역 → <b>별도 메뉴</b>',0,-10],
+ ['myw','장바구니·주문조회 → MY 메뉴로 이관','헤더 밖에 꺼낼 필요 없는 장바구니 아이콘 제거.<br>MY 드롭다운에 <b>장바구니 · 주문조회 · MY MUSIC</b> 통합. 담긴 수량은 MY 배지(2)로만 표시.<br><b>통화(KRW) 선택은 공통 영역에서 제거</b> → 상품 영역(STORE 상품 상세·결제)에서만 별도 기능으로 제공. 헤더 검색 아이콘 제거.',-40,-10],
+ ['pl','뮤직 플레이어 상단 고정','헤더 바로 아래 52px 바로 고정. 페이지 이동·스크롤 중에도 재생 유지.<br>현재 사이트의 "상단 바/하단 바" 안내 문구 불일치도 <b>상단</b>으로 통일.',100,-10],
+ ['srch','검색 = 첫 화면의 핵심 행동','아카이브는 "찾기"가 핵심인데 기존엔 가장 약하게 처리됨.<br>→ <b>검색창을 히어로 중앙</b>에 크게 배치하고 강조 테두리 적용. 기사·파티·음반·굿즈 통합 검색.',-30,-14],
+ ['tags','태그바로 행동 디렉팅','검색창 바로 아래 <b>인기 태그</b> 노출. 무엇을 검색할지 모르는 사용자도 1클릭으로 탐색 시작.<br>태그는 매거진 태그 체계(음악·힙합·패션·타투…)와 연동.',-20,-14],
+ ['anc','앵커 메뉴 (섹션 바로가기)','메인 섹션이 6개로 스크롤이 너무 김.<br>→ 히어로 아래 <b>앵커 메뉴</b> 배치, 스크롤 시 플레이어 아래 <b>sticky 고정</b>. 현재 위치 섹션 자동 활성화.',-10,-14],
+ ['tt','PARTY 타임테이블 세로 스크롤','기존: 원하는 시간대가 나올 때까지 기다려야 하는 불편.<br>→ 고정 높이 박스 안에서 <b>위아래 스크롤로 전체 시간대를 한눈에</b>. 현재 공연 <b>NOW 하이라이트 + 자동 포커스</b>, 종료/예정 상태 표시.',0,-14],
+ ['rep','제보하기 「별명」 항목 추가','기존 폼엔 제보자를 구별할 식별값이 없음.<br>→ 로그인 없는 익명은 유지하되 <b>별명(필수)</b> 추가. 게시 시 작성자로 표기, 비밀번호와 함께 수정·삭제 본인 확인.<br>필수(*) 표시·첨부 용량 안내도 함께 명시.',0,-14],
+];
+const mock=document.getElementById('mock'),panel=document.getElementById('panel');
+let lastBottom=140;
+N.forEach((n,i)=>{
+  const el=document.getElementById(n[0]);const rc=el.getBoundingClientRect();
+  const p=document.createElement('div');p.className='pin';p.textContent=i+1;
+  let px=rc.right+6+(n[3]||0), py=rc.top+(n[4]||0);
+  if(n[0]=='myw'){px=rc.left-38;py=rc.top+2}
+  if(n[0]=='mag'){const nr=document.querySelector('nav').getBoundingClientRect();px=nr.right+14;py=nr.top+nr.height/2-14}
+  if(n[0]=='anc'){px=1180;py=rc.top+14}
+  if(n[0]=='pl'){px=1090;py=rc.top+12}
+  if(n[0]=='tt'){px=rc.left-14;py=rc.top-14}
+  if(n[0]=='rep'){px=rc.left-14;py=rc.top-14}
+  p.style.left=px+'px';p.style.top=py+'px';mock.appendChild(p);
+  const tgts=n[0]=='mag'?[document.querySelector('.logo'),document.querySelector('nav')]:[el];
+  let L=1e9,T=1e9,R=-1e9,B=-1e9;tgts.forEach(e=>{const q=e.getBoundingClientRect();if(!q.width)return;L=Math.min(L,q.left);T=Math.min(T,q.top);R=Math.max(R,q.right);B=Math.max(B,q.bottom)});
+  const pad=6,bx=document.createElement('div');bx.className='box';
+  const x0=Math.max(L-pad,3),x1=Math.min(R+pad,1437);bx.style.left=x0+'px';bx.style.top=(T-pad)+'px';bx.style.width=(x1-x0)+'px';bx.style.height=(B-T+pad*2)+'px';mock.appendChild(bx);
+  const d=document.createElement('div');d.className='note';d.innerHTML=`<h4><i>${i+1}</i>${n[1]}</h4><p>${n[2]}</p>`;
+  panel.appendChild(d);const top=Math.max(rc.top-10,lastBottom+12);d.style.top=top+'px';lastBottom=top+d.offsetHeight;
+});
+</script>
+</body></html>

@@ -4,6 +4,7 @@ import type { ProductWithImages } from "@/lib/products";
 import { getProductImages } from "@/lib/products";
 import { TicketEventInfo } from "@/components/commerce/TicketEventInfo";
 import { HomeSectionHead } from "@/components/home/HomeSectionHead";
+import { TicketTimetable } from "@/components/home/TicketTimetable";
 
 type Props = {
   ticket: ProductWithImages | null;
@@ -100,10 +101,9 @@ export function HomeParty({ ticket }: Props) {
                   venueLng={ticket.venue_lng}
                   venueAddress={ticket.venue_address}
                   minorsAllowed={ticket.minors_allowed}
-                  lineup={ticket.lineup}
-                  rollingLineup
                   showMap={false}
                 />
+                <TicketTimetable lineup={ticket.lineup} eventStartsAt={ticket.event_starts_at} />
               </div>
 
               <div className="mt-8 flex flex-col gap-4 border-t border-[rgba(244,241,234,0.1)] pt-6 sm:flex-row sm:items-center sm:justify-between">

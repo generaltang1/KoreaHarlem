@@ -75,31 +75,31 @@ export function SaleShopClient({
 
   return (
     <div className="relative min-h-[70vh] text-[#f4f1ea]">
-      <ListToolbar
-        searchPlaceholder="상품명 검색"
-        preserveParams={["size", "category", "sub", "q"]}
-      />
-
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[10px] uppercase tracking-[0.2em] text-[#a8a49b]">In Store</p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-            코리아할렘 암시장
+            {pageTitle}
           </h1>
           <p className="mt-1 text-xs text-[#a8a49b]">
-            {pageTitle}
-            {" · "}
             {q ? `“${q}” 검색 ${count}건` : `총 ${count}건`}
           </p>
         </div>
         <button
           type="button"
           onClick={() => setScatterSeed((n) => (n || Date.now()) + 1)}
+          title="지금 페이지의 상품 순서를 무작위로 섞습니다"
           className="self-start rounded-full border border-[rgba(244,241,234,0.2)] px-4 py-2 text-[10px] uppercase tracking-widest text-[#f4f1ea] transition hover:border-[#f4f1ea]"
         >
-          Scatter
+          Scatter · 순서 섞기
         </button>
       </div>
+
+      <ListToolbar
+        searchPlaceholder="상품명 검색"
+        preserveParams={["size", "category", "sub", "q"]}
+        pageSizePosition="end"
+      />
 
       <nav className="mb-8 flex gap-1 overflow-x-auto border-b border-[rgba(244,241,234,0.12)] pb-px">
         {TABS.map((tab) => {

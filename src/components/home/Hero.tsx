@@ -49,7 +49,55 @@ function SeoulClockBar() {
   );
 }
 
-export function Hero() {
+/** 히어로 중앙 통합 검색 + 인기 태그 (메인 개선안 핀 4·5) */
+function HeroSearch({ tags }: { tags: string[] }) {
+  return (
+    <div className="mt-8 w-full max-w-[680px]">
+      <form
+        action="/search"
+        method="get"
+        role="search"
+        className="flex items-center gap-2 rounded-full border-[1.5px] border-[rgba(251,194,1,0.6)] bg-[rgba(255,255,255,0.08)] py-1.5 pl-5 pr-1.5 shadow-[0_0_40px_rgba(251,194,1,0.12)] backdrop-blur-md focus-within:border-[#fbc201]"
+      >
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden className="shrink-0 text-[#a8a49b]">
+          <circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M13 13l3 3" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
+        <input
+          type="search"
+          name="q"
+          maxLength={40}
+          placeholder="기사 · 파티 · 음반 · 굿즈 검색"
+          aria-label="통합 검색"
+          className="min-w-0 flex-1 bg-transparent py-2.5 text-[15px] text-[#f4f1ea] outline-none placeholder:text-[#8a867d]"
+        />
+        <button
+          type="submit"
+          className="shrink-0 rounded-full bg-[#fbc201] px-6 py-2.5 text-[14px] font-bold text-[#0a0a0a] transition hover:bg-[#f4f1ea]"
+        >
+          검색
+        </button>
+      </form>
+
+      {tags.length > 0 ? (
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <small className="mr-1 text-[12px] text-[#6e6b65]">인기 태그</small>
+          {tags.map((tag) => (
+            <Link
+              key={tag}
+              href={`/search?q=${encodeURIComponent(tag)}`}
+              className="rounded-full border border-[rgba(244,241,234,0.22)] bg-[rgba(0,0,0,0.45)] px-3.5 py-1.5 text-[13px] text-[#f4f1ea] transition hover:border-[#fbc201] hover:bg-[#fbc201] hover:text-[#0a0a0a]"
+            >
+              #{tag}
+            </Link>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function Hero({ tags = [] }: { tags?: string[] }) {
   return (
     <>
       <section
@@ -104,14 +152,8 @@ export function Hero() {
               <p className="mt-4 max-w-md text-[14px] leading-relaxed text-[#a8a49b] sm:text-[16px]">
                 대한민국의 일상 속 가벼운 문화와 현상을 기록합니다.
               </p>
+              <HeroSearch tags={tags} />
             </div>
-            <Link
-              href="#magazine-section"
-              className="inline-flex shrink-0 items-center gap-2 border border-[rgba(244,241,234,0.55)] bg-[rgba(10,10,12,0.35)] px-7 py-3.5 text-[14px] font-bold text-[#f4f1ea] backdrop-blur-md transition hover:border-[#fbc201] hover:bg-[#f4f1ea] hover:text-[#0a0a0a]"
-            >
-              자세히 보러가기
-              <span aria-hidden>→</span>
-            </Link>
           </div>
         </div>
       </section>

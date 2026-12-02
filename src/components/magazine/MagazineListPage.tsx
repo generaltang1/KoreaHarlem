@@ -29,29 +29,16 @@ export async function MagazineListPage({ category }: { category: MagazineCategor
                 </span>
               </h1>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <Link
-                href="/magazine"
-                className="rounded-[8px] border border-[rgba(244,241,234,0.12)] px-4 py-2.5 text-xs text-[#a8a49b]"
-              >
-                메인
-              </Link>
-              <Link
-                href="/magazine/all"
-                className="rounded-[8px] border border-[rgba(244,241,234,0.12)] px-4 py-2.5 text-xs text-[#a8a49b]"
-              >
-                전체 기사
-              </Link>
-              <MagazineAdminActions />
-            </div>
+            <MagazineAdminActions />
           </div>
 
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="mt-6 flex flex-wrap items-center gap-2">
+            <Link href="/magazine" className={mag.pill}>
+              메인
+            </Link>
             <Link
               href="/magazine/culture"
-              className={
-                category === "culture" ? mag.pillActive : mag.pill
-              }
+              className={category === "culture" ? mag.pillActive : mag.pill}
             >
               Culture
             </Link>
@@ -60,6 +47,9 @@ export async function MagazineListPage({ category }: { category: MagazineCategor
               className={category === "news" ? mag.pillActive : mag.pill}
             >
               News
+            </Link>
+            <Link href="/magazine/all" className={mag.pill}>
+              전체 기사
             </Link>
           </div>
 

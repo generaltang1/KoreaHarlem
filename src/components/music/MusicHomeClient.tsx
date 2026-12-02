@@ -197,7 +197,6 @@ export function MusicHomeClient({
               </select>
             </label>
             <span className="hidden text-[13px] text-[#6e6b65] lg:inline">◉  DIGITAL</span>
-            <span className="hidden text-[13px] text-[#6e6b65] xl:inline"># 장르 칩 · 추후</span>
             <div className="min-w-[160px] flex-1">
               <input
                 type="search"
@@ -389,7 +388,7 @@ function NewReleasesSection({
                   <div className="flex h-full items-center justify-center text-[#6e6b65]">—</div>
                 )}
                 <span className="absolute left-2.5 top-2.5 rounded-[3px] bg-[#FBC201] px-2 py-1 text-[10px] font-bold text-[#0a0a0a]">
-                  {index === 0 ? "NEW · 이번 주" : "신규"}
+                  NEW
                 </span>
                 <button
                   type="button"
@@ -418,7 +417,7 @@ function NewReleasesSection({
                 <span className="text-[13px] font-bold text-[#f4f1ea]">
                   {isPricedForSale(album.digital_price_krw)
                     ? formatKrwPrice(album.digital_price_krw)
-                    : "STREAM"}
+                    : "무료 스트리밍"}
                 </span>
               </div>
             </article>
@@ -631,9 +630,6 @@ function ArtistsStrip({ artists }: { artists: DbArtist[] }) {
           ))}
         </div>
       )}
-      <p className="mt-4 text-[11px] text-[#6e6b65]">
-        ※ 아티스트 프로필 사진 수급 전까지 대표 이미지로 보여줘요.
-      </p>
     </section>
   );
 }
@@ -649,7 +645,7 @@ function MagazineMusicStrip({ posts }: { posts: MusicHomeMagazine[] }) {
       />
       {posts.length === 0 ? (
         <p className={`text-sm ${m.muted}`}>
-          show_on_music 으로 표시된 매거진이 아직 없습니다.
+          아직 등록된 음악 이야기가 없습니다.
         </p>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

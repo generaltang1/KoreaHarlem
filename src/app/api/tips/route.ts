@@ -20,7 +20,15 @@ type TipCreateBody = {
   pasteImages?: TipPasteMeta[];
   instagramHandle?: string;
   accessPassword?: string;
+  nickname?: string;
 };
+
+const TIP_NICKNAME_MIN = 2;
+const TIP_NICKNAME_MAX = 12;
+
+function escapeHtml(s: string) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
 
 function hashTipPassword(password: string) {
   return createHash("sha256").update(`kh-tip:${password}`).digest("hex");
@@ -53,9 +61,16 @@ export async function POST(request: Request) {
     .replace(/^@+/, "")
     .slice(0, 64);
   const accessPassword = String(body.accessPassword ?? "").trim();
+  const nickname = String(body.nickname ?? "").trim();
 
   if (!title) {
     return NextResponse.json({ message: "제목을 입력해주세요." }, { status: 400 });
+  }
+  if (nickname.length < TIP_NICKNAME_MIN || nickname.length > TIP_NICKNAME_MAX) {
+    return NextResponse.json(
+      { message: `별명은 ${TIP_NICKNAME_MIN}~${TIP_NICKNAME_MAX}자로 입력해주세요.` },
+      { status: 400 },
+    );
   }
   if (accessPassword.length < 4) {
     return NextResponse.json(
@@ -104,6 +119,7 @@ export async function POST(request: Request) {
     user_id: userId,
     instagram_handle: instagramHandle || null,
     access_password_hash: passwordHash,
+    author_nickname: nickname,
   };
 
   let tip: { id: string } | null = null;
@@ -116,11 +132,15 @@ export async function POST(request: Request) {
   }
 
   // 컬럼 미적용 환경: 기본 컬럼만으로 재시도 (인스타는 본문에 병기)
-  if (tipError && /instagram_handle|access_password_hash|column/i.test(tipError.message ?? "")) {
+  if (
+    tipError &&
+    /instagram_handle|access_password_hash|author_nickname|column/i.test(tipError.message ?? "")
+  ) {
     const fallbackHtml =
-      instagramHandle
-        ? `${contentHtml || "<p></p>"}<p data-tip-meta="instagram">Instagram: @${instagramHandle}</p>`
-        : contentHtml || "<p></p>";
+      `${contentHtml || "<p></p>"}<p data-tip-meta="nickname">별명: ${escapeHtml(nickname)}</p>` +
+      (instagramHandle
+        ? `<p data-tip-meta="instagram">Instagram: @${escapeHtml(instagramHandle)}</p>`
+        : "");
     const res = await admin
       .from("tip_reports")
       .insert({

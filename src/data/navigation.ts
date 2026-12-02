@@ -2,12 +2,19 @@ export interface NavItem {
   label: string;
   href?: string;
   children?: NavItem[];
+  /** 브랜드 강조(ABOUT 등) — 노란색 */
+  accent?: boolean;
 }
 
-/** 공개 헤더 메뉴 — 시안 라벨(STORE/MUSIC/…) · 기존 기능 경로 유지 */
+/**
+ * 공개 헤더 메뉴 (메인 개선안 핀 1)
+ * STORE · MUSIC · MAGAZINE · HELP · ABOUT — 1depth는 모두 대표 URL로 이동, 하위는 hover 드롭다운.
+ * THINK는 단독 메뉴가 아니라 MAGAZINE 하위. 장바구니·주문조회·MY MUSIC은 우측 MY 메뉴.
+ */
 export const navLinks: NavItem[] = [
   {
     label: "STORE",
+    href: "/sale",
     children: [
       { label: "Shop All", href: "/sale" },
       {
@@ -24,31 +31,37 @@ export const navLinks: NavItem[] = [
   },
   {
     label: "MUSIC",
+    href: "/music",
     children: [
       { label: "Music Home", href: "/music" },
       { label: "Artists", href: "/artists" },
     ],
   },
-  { label: "THINK", href: "/think" },
   {
     label: "MAGAZINE",
     href: "/magazine",
     children: [
       { label: "Culture", href: "/magazine/culture" },
       { label: "News", href: "/magazine/news" },
-      { label: "전체 기사", href: "/magazine/all" },
+      { label: "THINK", href: "/think" },
     ],
   },
   {
     label: "HELP",
+    href: "/contact",
     children: [
       { label: "고객센터", href: "/contact" },
       { label: "이용안내", href: "/guide" },
-      { label: "주문조회", href: "/order-inquiry" },
-      { label: "About", href: "/about" },
     ],
   },
+  { label: "ABOUT", href: "/about", accent: true },
 ];
+
+/** 우측 MY 드롭다운 항목 (장바구니는 헤더에서 수량 배지와 함께 렌더) */
+export const myMenuLinks = [
+  { label: "주문조회", href: "/order-inquiry" },
+  { label: "MY MUSIC", href: "/mypage/music" },
+] as const;
 
 /** Footer In Store 링크 */
 export const footerStoreLinks = [
@@ -66,8 +79,8 @@ export const footerMusicLinks = [
 ];
 
 export const footerMagazineLinks = [
-  { label: "떠돌이말", href: "/magazine" },
+  { label: "MAGAZINE", href: "/magazine" },
   { label: "Culture", href: "/magazine/culture" },
   { label: "News", href: "/magazine/news" },
-  { label: "전체 기사", href: "/magazine/all" },
+  { label: "THINK", href: "/think" },
 ];

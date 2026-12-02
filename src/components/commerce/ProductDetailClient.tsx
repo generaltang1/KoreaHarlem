@@ -15,6 +15,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useAuthFlags } from "@/hooks/useAuthFlags";
 import dynamic from "next/dynamic";
 import { ProductImageZoom } from "@/components/commerce/ProductImageZoom";
+import { CurrencySelector } from "@/components/commerce/CurrencySelector";
 import { ProductPolicyNotice } from "@/components/commerce/ProductPolicyNotice";
 
 const ProductReviewsAndQna = dynamic(
@@ -439,7 +440,10 @@ export function ProductDetailClient({
             </dl>
           ) : null}
 
-          <p className="mt-6 text-2xl font-semibold">{formatKrw(unitPriceKrw)}</p>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <p className="text-2xl font-semibold">{formatKrw(unitPriceKrw)}</p>
+            <CurrencySelector />
+          </div>
 
           {!isTicket && (
             <p className="mt-2 text-xs text-[#a8a49b]">

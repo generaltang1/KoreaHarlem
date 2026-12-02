@@ -99,7 +99,7 @@ export function AlbumCoverPlayCard({ album, linkToDetail = true }: Props) {
         <span className="shrink-0 text-[11px] tracking-[0.5px] text-[#f4f1ea]">
           {isPricedForSale(album.digital_price_krw)
             ? `DL ${formatKrwPrice(album.digital_price_krw)}`
-            : "STREAM"}
+            : "무료 스트리밍"}
         </span>
       </div>
     </article>

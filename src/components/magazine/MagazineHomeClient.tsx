@@ -32,7 +32,16 @@ export function MagazineHomeClient({
   const shown = useMemo(() => latest.slice(0, visible), [latest, visible]);
 
   return (
-    <div className="mx-auto max-w-[1280px] px-4 pb-24 pt-0 sm:px-8">
+    <div className="mx-auto max-w-[1280px] px-4 pb-24 pt-10 sm:px-8">
+      <header className="mb-8">
+        <p className="text-[12px] text-[#6e6b65]">MAGAZINE</p>
+        <h1 className="mt-2 text-[32px] font-black tracking-tight text-[#f4f1ea] sm:text-[40px]">
+          떠돌이말
+        </h1>
+        <p className={"mt-2 text-sm " + mag.muted}>
+          음악 · 패션 · 미술 · 타투 — 대한민국 언더그라운드 문화 아카이브
+        </p>
+      </header>
       {cover ? (
         <Link
           href={magazinePublicPath(cover)}
@@ -66,9 +75,9 @@ export function MagazineHomeClient({
                 ))}
               </div>
             ) : null}
-            <h1 className="mt-4 max-w-3xl text-[28px] font-black leading-tight tracking-tight text-[#f4f1ea] sm:text-[40px]">
+            <p className="mt-4 max-w-3xl text-[28px] font-black leading-tight tracking-tight text-[#f4f1ea] sm:text-[40px]">
               {cover.title}
-            </h1>
+            </p>
             <p className={"mt-6 self-end text-[13px] group-hover:text-[#FEE500] " + mag.muted}>
               자세히 알아보기 →
             </p>
@@ -83,10 +92,7 @@ export function MagazineHomeClient({
         >
           <div>
             <p className={"text-sm " + mag.muted}>
-              커버스토리로 지정된 발행 글이 없습니다.
-            </p>
-            <p className={"mt-2 text-xs " + mag.tertiary}>
-              Admin에서 「커버스토리」를 체크하면 이곳에 표시됩니다.
+              곧 새로운 이야기가 올라옵니다.
             </p>
           </div>
         </div>

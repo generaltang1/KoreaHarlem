@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { DaumPostcodeButton } from "@/components/commerce/DaumPostcodeButton";
+import { CurrencySelector } from "@/components/commerce/CurrencySelector";
 import { useCart, type CartLine } from "@/context/CartContext";
 import { useCurrency } from "@/context/CurrencyContext";
 import {
@@ -746,7 +747,10 @@ export function CheckoutClient() {
         </section>
 
         <section className="rounded-[12px] border border-[rgba(244,241,234,0.12)] bg-[rgba(244,241,234,0.05)] p-6 backdrop-blur-[6px]">
-          <h2 className="text-sm font-semibold text-[#f4f1ea]">결제 요약</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-sm font-semibold text-[#f4f1ea]">결제 요약</h2>
+            <CurrencySelector />
+          </div>
           <p className="mt-2 text-xs text-[#FEE500]">
             실물 배송비 기본 ₩4,000 · 5만원 이상 무료배송
           </p>

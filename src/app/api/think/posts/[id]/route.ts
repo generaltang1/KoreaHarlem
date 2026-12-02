@@ -1,5 +1,7 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/admin";
+import { THINK_POST_DETAIL_TAG } from "@/lib/thinkQueries";
 import { getCurrentUser, isCurrentUserAdmin, isCurrentUserBlocked } from "@/lib/auth/session";
 import {
   THINK_FLAIRS,
@@ -136,6 +138,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     );
   }
 
+  revalidateTag(THINK_POST_DETAIL_TAG);
   return NextResponse.json({ ok: true, id });
 }
 
@@ -162,5 +165,6 @@ export async function DELETE(_request: Request, context: RouteContext) {
   if (error) {
     return NextResponse.json({ message: "삭제에 실패했습니다." }, { status: 500 });
   }
+  revalidateTag(THINK_POST_DETAIL_TAG);
   return NextResponse.json({ ok: true });
 }

@@ -36,8 +36,11 @@ function isPublicApiWithoutSession(request: NextRequest) {
     return true;
   }
 
-  // 매거진 조회수 — 익명 POST, Auth 불필요
-  if (method === "POST" && /^\/api\/magazine\/[^/]+\/view$/.test(path)) {
+  // 매거진·THINK 조회수 — 익명 POST, Auth 불필요
+  if (
+    method === "POST" &&
+    (/^\/api\/magazine\/[^/]+\/view$/.test(path) || /^\/api\/think\/posts\/[^/]+\/view$/.test(path))
+  ) {
     return true;
   }
 
@@ -56,6 +59,7 @@ function isPublicBrowsePath(path: string) {
     "/artists",
     "/magazine",
     "/think",
+    "/search",
     "/works",
     "/about",
     "/guide",

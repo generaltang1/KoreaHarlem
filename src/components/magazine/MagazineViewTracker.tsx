@@ -2,41 +2,27 @@
 
 import { useEffect } from "react";
 
-/** 조회수 — idle 후 fire-and-forget (렌더·RSC와 무관) */
+/** 매거진 조회수 — 세션당 1회, POST /view (렌더·RSC와 무관) */
 export function MagazineViewTracker({ postId }: { postId: string }) {
   useEffect(() => {
     const key = `mag_view_${postId}`;
     try {
       if (sessionStorage.getItem(key)) return;
-      sessionStorage.setItem(key, "1");
     } catch {
       /* ignore */
     }
 
     const url = `/api/magazine/${encodeURIComponent(postId)}/view`;
-    const send = () => {
-      try {
-        if (typeof navigator !== "undefined" && navigator.sendBeacon) {
-          navigator.sendBeacon(url);
-          return;
+    void fetch(url, { method: "POST", keepalive: true })
+      .then((res) => {
+        if (!res.ok) return;
+        try {
+          sessionStorage.setItem(key, "1");
+        } catch {
+          /* ignore */
         }
-      } catch {
-        /* fall through */
-      }
-      void fetch(url, { method: "POST", keepalive: true });
-    };
-
-    const w = window as Window &
-      typeof globalThis & {
-        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-        cancelIdleCallback?: (id: number) => void;
-      };
-    if (typeof w.requestIdleCallback === "function") {
-      const id = w.requestIdleCallback(send, { timeout: 2500 });
-      return () => w.cancelIdleCallback?.(id);
-    }
-    const t = globalThis.setTimeout(send, 800);
-    return () => globalThis.clearTimeout(t);
+      })
+      .catch(() => {});
   }, [postId]);
 
   return null;

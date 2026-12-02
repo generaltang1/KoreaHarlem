@@ -229,7 +229,7 @@ export function AlbumDetailClient({
               <div className="flex items-start gap-3 text-[17px] font-bold">
                 <p className="flex-1">디지털 다운로드</p>
                 <p className="font-mono text-[20px] md:text-[22px]">
-                  {priced ? `${formatKrwPrice(album.digital_price_krw as number)}~` : "STREAM"}
+                  {priced ? `${formatKrwPrice(album.digital_price_krw as number)}~` : "무료 스트리밍"}
                 </p>
               </div>
               {availableFormats.length > 0 ? (

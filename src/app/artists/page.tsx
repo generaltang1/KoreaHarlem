@@ -80,7 +80,7 @@ function ArtistCard({ artist }: { artist: ArtistSearchRow }) {
       href={`/artists/${artist.id}`}
       className="group relative flex min-w-0 flex-col border border-[#262626] bg-[#151515] p-[10px] transition-colors hover:border-[#3d3d3d]"
     >
-      <div className="relative aspect-square w-full overflow-hidden bg-[#f4f1ea]">
+      <div className="relative aspect-square w-full overflow-hidden bg-[#151515]">
         {artist.image_url ? (
           <Image
             src={artist.image_url}
@@ -209,7 +209,7 @@ export default async function ArtistsPage({ searchParams }: ArtistsPageProps) {
               <div className="flex items-center gap-2">
                 <span aria-hidden className="size-2 bg-[#f87171]" />
                 <span className="text-[11px] uppercase leading-[14px] tracking-[1.1px] text-[#6e6b65] [font-family:var(--font-f-display),var(--font-f-sans),sans-serif]">
-                  /
+                  MUSIC / 아티스트
                 </span>
               </div>
               <h1 className="text-[36px] font-bold uppercase leading-[44px] tracking-[-1.2px] text-[#f4f1ea] md:text-[48px] md:leading-[56px]">
@@ -239,7 +239,7 @@ export default async function ArtistsPage({ searchParams }: ArtistsPageProps) {
                     type="search"
                     name="q"
                     defaultValue={q ?? ""}
-                    placeholder="아티스트명, 장르, 로케이션 검색 (Search name, genre, city)..."
+                    placeholder="아티스트명, 장르 검색"
                     aria-label="아티스트 검색"
                     className="w-full bg-[#151515] pb-2.5 pl-3 pr-9 pt-[9px] text-[12px] text-[#f4f1ea] outline-none placeholder:text-[#a8a49b] focus:ring-1 focus:ring-[#3d3d3d]"
                   />
@@ -338,7 +338,7 @@ export default async function ArtistsPage({ searchParams }: ArtistsPageProps) {
                   <div className="flex flex-col gap-4">
                     <SectionHead
                       title="A — Z ARTISTS"
-                      meta={`${featured.length} FEATURED ACTS // COMPACT DIRECTORY`}
+                      meta={`FEATURED ${featured.length} / 전체 ${allMeta.length}`}
                     />
                     <div className="mt-1 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
                       {featured.map((artist) => (
@@ -397,19 +397,25 @@ export default async function ArtistsPage({ searchParams }: ArtistsPageProps) {
                         className="flex items-center justify-between gap-2 p-2 transition-colors hover:bg-[rgba(244,241,234,0.04)]"
                       >
                         <div className="flex min-w-0 items-center gap-2">
-                          <div className="relative size-9 shrink-0 overflow-hidden border border-[#262626] bg-[#f4f1ea] p-px">
+                          <div className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden border border-[#262626] bg-[#151515]">
                             {pick.image_url ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <Image src={pick.image_url} alt="" fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
-                            ) : null}
+                              <Image src={pick.image_url} alt="" fill sizes="36px" className="object-cover" />
+                            ) : (
+                              <svg width="14" height="14" viewBox="0 0 32 32" fill="none" className="text-[#6e6b65]" aria-hidden>
+                                <circle cx="16" cy="12" r="6" stroke="currentColor" strokeWidth="2" />
+                                <path d="M4 28c0-6.627 5.373-12 12-12s12 5.373 12 12" stroke="currentColor" strokeWidth="2" />
+                              </svg>
+                            )}
                           </div>
                           <div className="min-w-0">
                             <p className="truncate text-[13px] font-medium leading-4 tracking-[0.26px] text-[#f4f1ea]">
                               {pick.name_en ? `${pick.name} (${pick.name_en})` : pick.name}
                             </p>
-                            <p className="truncate text-[11px] leading-[16.5px] text-[#a8a49b] [font-family:var(--font-f-display),var(--font-f-sans),sans-serif]">
-                              {pick.genre || "—"}
-                            </p>
+                            {pick.genre?.trim() ? (
+                              <p className="truncate text-[11px] leading-[16.5px] text-[#a8a49b] [font-family:var(--font-f-display),var(--font-f-sans),sans-serif]">
+                                {pick.genre.trim()}
+                              </p>
+                            ) : null}
                           </div>
                         </div>
                         <svg width="11" height="11" viewBox="0 0 11 11" fill="none" className="shrink-0 text-[#a8a49b]" aria-hidden>

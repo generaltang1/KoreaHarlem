@@ -151,66 +151,63 @@ export function ThinkBoard() {
         </div>
       </div>
 
-      {/* 정렬 — 세그먼트 */}
-      <div
-        className={`${mp.card} mb-3 flex flex-wrap gap-1 p-1.5`}
-        role="tablist"
-        aria-label="정렬"
-      >
-        {THINK_SORTS.map((s) => (
+      {/* 필터 한 줄: 정렬 · 유형 · 플레어 */}
+      <div className={`${mp.card} mb-4 flex flex-col gap-2.5 px-3 py-2.5`}>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="정렬">
+            {THINK_SORTS.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                role="tab"
+                aria-selected={sort === s.id}
+                onClick={() => go({ sort: s.id, page: 1 })}
+                className={
+                  sort === s.id
+                    ? "rounded-[6px] bg-[#f4f1ea] px-3 py-1.5 text-xs font-semibold text-[#0a0a0a]"
+                    : `rounded-[6px] px-3 py-1.5 text-xs ${mp.muted} transition-colors hover:bg-[rgba(244,241,234,0.06)] hover:text-[#f4f1ea]`
+                }
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+          <span aria-hidden className="hidden h-4 w-px bg-[rgba(244,241,234,0.16)] sm:block" />
+          <div className="flex flex-wrap items-center gap-1">
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => go({ tab: t.id, page: 1 })}
+                className={tab === t.id ? mp.pillActive : mp.pill}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+          <span className={`ml-auto text-[11px] tabular-nums ${mp.tertiary}`}>
+            {pagination.total}개
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5 border-t border-[rgba(244,241,234,0.08)] pt-2.5">
           <button
-            key={s.id}
             type="button"
-            role="tab"
-            aria-selected={sort === s.id}
-            onClick={() => go({ sort: s.id, page: 1 })}
-            className={
-              sort === s.id
-                ? "rounded-[6px] bg-[#f4f1ea] px-3.5 py-2 text-xs font-semibold text-[#0a0a0a]"
-                : `rounded-[6px] px-3.5 py-2 text-xs ${mp.muted} transition-colors hover:bg-[rgba(244,241,234,0.06)] hover:text-[#f4f1ea]`
-            }
+            onClick={() => go({ flair: "", page: 1 })}
+            className={!flair ? mp.pillActive : mp.pill}
           >
-            {s.label}
+            전체 플레어
           </button>
-        ))}
-      </div>
-
-      {/* 탭 */}
-      <div className={`${mp.card} mb-3 flex flex-wrap items-center justify-between gap-3 px-3 py-2.5`}>
-        <div className="flex flex-wrap gap-1">
-          {TABS.map((t) => (
+          {THINK_FLAIRS.map((f) => (
             <button
-              key={t.id}
+              key={f}
               type="button"
-              onClick={() => go({ tab: t.id, page: 1 })}
-              className={tab === t.id ? mp.pillActive : mp.pill}
+              onClick={() => go({ flair: f, page: 1 })}
+              className={flair === f ? mp.pillActive : mp.pill}
             >
-              {t.label}
+              {f}
             </button>
           ))}
         </div>
-        <span className={`text-[11px] tabular-nums ${mp.tertiary}`}>{pagination.total}개</span>
-      </div>
-
-      {/* 플레어 */}
-      <div className="mb-4 flex flex-wrap gap-1.5">
-        <button
-          type="button"
-          onClick={() => go({ flair: "", page: 1 })}
-          className={!flair ? mp.pillActive : mp.pill}
-        >
-          전체 플레어
-        </button>
-        {THINK_FLAIRS.map((f) => (
-          <button
-            key={f}
-            type="button"
-            onClick={() => go({ flair: f, page: 1 })}
-            className={flair === f ? mp.pillActive : mp.pill}
-          >
-            {f}
-          </button>
-        ))}
       </div>
 
       <div className={`${mp.card} overflow-x-auto`}>
@@ -221,7 +218,7 @@ export function ThinkBoard() {
               <th className="px-4 py-3.5 font-medium">제목</th>
               <th className="w-28 px-4 py-3.5 font-medium">글쓴이</th>
               <th className="w-20 px-4 py-3.5 font-medium">작성일</th>
-              <th className="w-14 px-4 py-3.5 text-right font-medium">조회</th>
+              <th className="w-16 whitespace-nowrap px-4 py-3.5 text-right font-medium">조회</th>
               <th className="w-14 px-4 py-3.5 text-right font-medium">♥</th>
             </tr>
           </thead>
@@ -278,7 +275,10 @@ export function ThinkBoard() {
                         ) : null}
                       </Link>
                     </td>
-                    <td className={`max-w-[7rem] truncate px-4 py-3.5 text-xs ${mp.muted}`}>
+                    <td
+                      className={`max-w-[14rem] truncate px-4 py-3.5 text-xs ${mp.muted}`}
+                      title={post.author_display}
+                    >
                       {post.author_display}
                     </td>
                     <td className={`px-4 py-3.5 text-xs tabular-nums ${mp.muted}`}>

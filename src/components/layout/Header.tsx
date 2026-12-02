@@ -9,17 +9,13 @@ import { DesktopNavMenu, MobileNavMenu } from "@/components/layout/NavMenu";
 import { createClient } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
 import { useCart } from "@/context/CartContext";
-import { CurrencySelector } from "@/components/commerce/CurrencySelector";
+import { MyMenu } from "@/components/layout/MyMenu";
 import { DjSetBar } from "@/components/player/DjSetBar";
 import { useLoginModal } from "@/context/LoginModalContext";
-import {
-  AVATAR_UPDATED_EVENT,
-  UserAvatar,
-} from "@/components/ui/UserAvatar";
+import { AVATAR_UPDATED_EVENT } from "@/components/ui/UserAvatar";
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
@@ -112,7 +108,7 @@ export function Header() {
     "flex h-9 w-9 items-center justify-center text-neutral-300 transition-colors hover:text-white";
 
   return (
-    <div className="sticky top-0 z-50">
+    <div className="sticky top-0 z-50" data-site-header>
       <header className="relative z-30 select-none border-b border-neutral-800 bg-black/95 text-neutral-100 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-[1720px] items-center justify-between gap-4 px-4 sm:px-8 md:h-16">
           <div className="flex min-w-0 items-center gap-3 sm:gap-6">
@@ -215,72 +211,17 @@ export function Header() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-1 text-neutral-300">
-            <div className="hidden text-neutral-300 sm:block [&_select]:bg-black [&_select]:text-neutral-300">
-              <CurrencySelector />
-            </div>
-            <button
-              type="button"
-              onClick={() => setSearchOpen(!searchOpen)}
-              className={iconBtn}
-              aria-label="검색"
-            >
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-                <circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.5" />
-                <path d="M13 13l3 3" stroke="currentColor" strokeWidth="1.5" />
-              </svg>
-            </button>
-            <button type="button" onClick={openCart} className={`relative ${iconBtn}`} aria-label="장바구니">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                <path d="M6 8h12l-1 12H7L6 8z" stroke="currentColor" strokeWidth="1.5" />
-                <path d="M9 8V7a3 3 0 016 0v1" stroke="currentColor" strokeWidth="1.5" />
-              </svg>
-              {itemCount > 0 && (
-                <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FEE500] px-1 text-[9px] font-bold text-black">
-                  {itemCount}
-                </span>
-              )}
-            </button>
-            {user ? (
-              <Link
-                href="/mypage"
-                className="ml-1 inline-flex rounded-full ring-1 ring-[rgba(244,241,234,0.18)] transition hover:opacity-90"
-                aria-label="My Page"
-              >
-                <UserAvatar src={avatarUrl} size={32} alt="마이페이지" />
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={openLoginModal}
-                className="ml-1 inline-flex rounded-full ring-1 ring-[rgba(244,241,234,0.18)] transition hover:opacity-90"
-                aria-label="로그인"
-                title="로그인"
-              >
-                <UserAvatar size={32} alt="로그인" />
-              </button>
-            )}
-            {user && (
-              <button
-                onClick={handleLogout}
-                className="hidden h-9 items-center px-2 font-mono text-[10px] uppercase tracking-wider transition-colors hover:text-white sm:flex"
-              >
-                Logout
-              </button>
-            )}
-          </div>
-        </div>
-
-        {searchOpen && (
-          <div className="border-t border-neutral-800 px-4 py-3 sm:px-8">
-            <input
-              type="search"
-              placeholder="koreaharlem 전체검색"
-              className="w-full bg-transparent font-mono text-sm text-neutral-200 outline-none placeholder:text-neutral-500"
-              autoFocus
+          <div className="flex items-center text-neutral-300">
+            <MyMenu
+              loggedIn={Boolean(user)}
+              avatarUrl={avatarUrl}
+              cartCount={itemCount}
+              onOpenCart={openCart}
+              onLogin={openLoginModal}
+              onLogout={handleLogout}
             />
           </div>
-        )}
+        </div>
 
         {menuOpen && (
           <nav className="border-t border-neutral-800 px-4 py-4 md:hidden">

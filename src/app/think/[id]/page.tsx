@@ -2,41 +2,24 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ThinkShell } from "@/components/think/ThinkShell";
 import { ThinkPostDetailView } from "@/components/think/ThinkPostDetailView";
-import { createServiceClient } from "@/lib/supabase/service";
+import { ThinkViewTracker } from "@/components/think/ThinkViewTracker";
 import { formatThinkAuthorDisplay, type ThinkPostDetail } from "@/lib/think";
-import { fetchThinkCommentsForPost } from "@/lib/thinkComments";
+import { getThinkPostDetailCached } from "@/lib/thinkQueries";
 import { mp } from "@/lib/mypageTheme";
 
-/** 공개 상세 — 서버 Auth/cookies 금지 (수정·로그인은 클라이언트) */
+/** 공개 상세 — 서버 Auth/cookies 금지 (수정·로그인은 클라이언트). 데이터는 Data Cache 60초. */
 export const revalidate = 60;
 
 interface PageProps {
   params: Promise<{ id: string }>;
 }
 
-const POST_SELECT =
-  "id, title, content_html, user_id, author_nickname, author_ip, is_notice, recommend_count, view_count, created_at, updated_at, comment_count, is_hidden, hidden_at, hidden_reason, flair";
-
 export default async function ThinkPostPage({ params }: PageProps) {
   const { id } = await params;
-  const admin = createServiceClient();
-  if (!admin) notFound();
+  const payload = await getThinkPostDetailCached(id);
+  if (!payload) notFound();
 
-  const [{ data: post }, attachmentsRes, youtubeRes, comments] = await Promise.all([
-    admin.from("think_posts").select(POST_SELECT).eq("id", id).maybeSingle(),
-    admin
-      .from("think_post_attachments")
-      .select("id, post_id, file_url, file_name, mime_type, kind, sort_order, created_at")
-      .eq("post_id", id)
-      .order("sort_order"),
-    admin
-      .from("think_post_youtube")
-      .select("id, post_id, video_id, title, channel_title, thumbnail_url, sort_order, created_at")
-      .eq("post_id", id)
-      .order("sort_order"),
-    fetchThinkCommentsForPost(admin, id),
-  ]);
-  if (!post) notFound();
+  const { post, attachments, youtube, comments } = payload;
 
   if (post.is_hidden) {
     return (
@@ -55,19 +38,16 @@ export default async function ThinkPostPage({ params }: PageProps) {
     );
   }
 
-  const viewCount = (post.view_count ?? 0) + 1;
-  void admin.from("think_posts").update({ view_count: viewCount }).eq("id", id);
-
   const detail: ThinkPostDetail = {
     ...post,
-    view_count: viewCount,
     author_display: formatThinkAuthorDisplay(post),
-    attachments: attachmentsRes.data ?? [],
-    youtube_videos: youtubeRes.data ?? [],
+    attachments,
+    youtube_videos: youtube,
   };
 
   return (
     <ThinkShell maxWidthClass="max-w-3xl">
+      <ThinkViewTracker postId={post.id} />
       <ThinkPostDetailView
         initialPost={detail}
         initialComments={comments}

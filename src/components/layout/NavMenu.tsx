@@ -2,9 +2,35 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { NavItem } from "@/data/navigation";
 
 type NavVariant = "light" | "dark";
+
+/** 현재 경로가 이 메뉴(또는 하위)에 속하는지 */
+function isNavActive(item: NavItem, pathname: string): boolean {
+  const hrefs = [
+    item.href,
+    ...(item.children ?? []).flatMap((c) => [c.href, ...(c.children ?? []).map((g) => g.href)]),
+  ].filter((h): h is string => Boolean(h));
+  return hrefs.some((h) => {
+    const base = h.split("?")[0]!;
+    if (base === "/") return pathname === "/";
+    return pathname === base || pathname.startsWith(`${base}/`);
+  });
+}
+
+function navTriggerClass(variant: NavVariant, accent?: boolean, active?: boolean) {
+  if (variant === "dark") {
+    const color = accent
+      ? "font-bold text-[#FEE500] hover:text-[#fff06a]"
+      : active
+        ? "text-white"
+        : "text-neutral-300 hover:text-white";
+    return `font-mono text-xs uppercase tracking-wider transition-colors ${color}`;
+  }
+  return "text-xs uppercase tracking-widest transition-opacity hover:opacity-60";
+}
 
 function DesktopSubMenu({
   items,
@@ -110,6 +136,8 @@ function DesktopDropdown({
   onToggle,
   onClose,
   variant,
+  accent,
+  active,
 }: {
   label: string;
   href?: string;
@@ -118,12 +146,11 @@ function DesktopDropdown({
   onToggle: () => void;
   onClose: () => void;
   variant: NavVariant;
+  accent?: boolean;
+  active?: boolean;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const dark = variant === "dark";
-  const triggerCls = dark
-    ? "font-mono text-xs uppercase tracking-wider text-neutral-300 transition-colors hover:text-white"
-    : "text-xs uppercase tracking-widest transition-opacity hover:opacity-60";
+  const triggerCls = navTriggerClass(variant, accent, active);
 
   useEffect(() => {
     if (!open) return;
@@ -242,7 +269,7 @@ export function DesktopNavMenu({
   variant?: NavVariant;
 }) {
   const [openLabel, setOpenLabel] = useState<string | null>(null);
-  const dark = variant === "dark";
+  const pathname = usePathname() ?? "";
 
   return (
     <>
@@ -257,16 +284,14 @@ export function DesktopNavMenu({
             onToggle={() => setOpenLabel((prev) => (prev === link.label ? null : link.label))}
             onClose={() => setOpenLabel(null)}
             variant={variant}
+            accent={link.accent}
+            active={isNavActive(link, pathname)}
           />
         ) : (
           <Link
             key={link.href}
             href={link.href!}
-            className={
-              dark
-                ? "font-mono text-xs uppercase tracking-wider text-neutral-300 transition-colors hover:text-white"
-                : "text-xs uppercase tracking-widest transition-opacity hover:opacity-60"
-            }
+            className={navTriggerClass(variant, link.accent, isNavActive(link, pathname))}
           >
             {link.label}
           </Link>

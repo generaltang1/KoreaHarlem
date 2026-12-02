@@ -30,6 +30,7 @@ export function TipReportModal({ onClose }: TipReportModalProps) {
   const pasteMapRef = useRef<Map<string, File>>(new Map());
 
   const [title, setTitle] = useState("");
+  const [nickname, setNickname] = useState("");
   const [instagram, setInstagram] = useState("");
   const [password, setPassword] = useState("");
   const [attachments, setAttachments] = useState<AttachPreview[]>([]);
@@ -163,6 +164,11 @@ export function TipReportModal({ onClose }: TipReportModalProps) {
       setError("제목을 입력해주세요.");
       return;
     }
+    const nick = nickname.trim();
+    if (nick.length < 2 || nick.length > 12) {
+      setError("별명은 2~12자로 입력해주세요.");
+      return;
+    }
     if (password.trim().length < 4) {
       setError("수정·삭제용 비밀번호를 4자 이상 입력해주세요.");
       return;
@@ -190,6 +196,7 @@ export function TipReportModal({ onClose }: TipReportModalProps) {
         body: JSON.stringify({
           title: t,
           contentHtml,
+          nickname: nick,
           instagramHandle: instagram.trim(),
           accessPassword: password.trim(),
           attachments: attachments.map((a) => ({
@@ -328,6 +335,17 @@ export function TipReportModal({ onClose }: TipReportModalProps) {
                 <span>로그인 없이도 제보할 수 있어요.</span>
               </li>
             </ul>
+
+            <div>
+              <label className={site.label}>별명 / NICKNAME *</label>
+              <input
+                value={nickname}
+                onChange={(e) => setNickname(e.target.value)}
+                maxLength={12}
+                placeholder="게시 시 표시될 별명 (2~12자)"
+                className={inputClass}
+              />
+            </div>
 
             <div>
               <label className={site.label}>제목</label>

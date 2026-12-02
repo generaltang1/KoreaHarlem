@@ -68,7 +68,7 @@ export function ThinkPostDetailView({
           ← 목록
         </Link>
         {canEdit ? (
-          <Link href={`/think/${post.id}/edit`} className={mp.ghostBtn}>
+          <Link href={`/think/${post.id}/edit`} prefetch={false} className={mp.ghostBtn}>
             수정
           </Link>
         ) : null}

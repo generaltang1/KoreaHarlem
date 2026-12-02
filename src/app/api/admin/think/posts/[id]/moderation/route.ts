@@ -1,7 +1,9 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { isCurrentUserAdmin } from "@/lib/auth/session";
 import { writeAdminAudit } from "@/lib/adminAudit";
+import { THINK_POST_DETAIL_TAG } from "@/lib/thinkQueries";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -34,6 +36,7 @@ export async function PATCH(request: Request, context: RouteContext) {
   if (Object.keys(patch).length > 1) {
     const { error } = await admin.from("think_posts").update(patch).eq("id", id);
     if (error) return NextResponse.json({ message: error.message }, { status: 500 });
+    revalidateTag(THINK_POST_DETAIL_TAG);
     if (typeof body.is_hidden === "boolean") {
       await writeAdminAudit({
         module: "think",

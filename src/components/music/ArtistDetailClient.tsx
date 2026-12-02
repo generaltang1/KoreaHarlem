@@ -60,9 +60,6 @@ const mono = "font-mono";
 const display = "[font-family:var(--font-f-display),var(--font-f-sans),sans-serif]";
 const kicker = `${mono} text-[11px] font-medium uppercase leading-normal tracking-[1.4px] text-[#fbc201]`;
 const sectionTitle = "text-[22px] font-bold leading-normal tracking-[-0.4px] text-[#f4f1ea]";
-const placeholderBox =
-  "flex items-center justify-center border border-[#262626] bg-[#151515] p-2 text-center text-[11px] font-medium text-[#6e6b65]";
-
 type TabKey = "all" | "album" | "ep" | "mix";
 const TABS: { key: TabKey; label: string }[] = [
   { key: "all", label: "전체" },
@@ -453,10 +450,6 @@ export function ArtistDetailClient({
                   </div>
                 );
               })}
-              <div className={`${placeholderBox} aspect-square rounded-[4px] flex-col gap-0.5`}>
-                <span>발매 예정 음반</span>
-                <span>(예약 업로드 시 표시)</span>
-              </div>
             </div>
 
             {/* 선택 앨범 트랙리스트 — 하단 MusicPlayer 로 재생 */}

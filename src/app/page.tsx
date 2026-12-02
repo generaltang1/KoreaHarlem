@@ -1,10 +1,12 @@
 import { Hero } from "@/components/home/Hero";
+import { HomeAnchorNav } from "@/components/home/HomeAnchorNav";
 import { HomeAtmosphere, HomeFlareDivider } from "@/components/home/HomeAtmosphere";
 import { HomeMagazine } from "@/components/home/HomeMagazine";
 import { HomeParty } from "@/components/home/HomeParty";
 import { HomeThinkSticky } from "@/components/home/HomeThinkSticky";
 import { HomeCollection } from "@/components/home/HomeCollection";
 import { HomeStore } from "@/components/home/HomeStore";
+import { HomeReport } from "@/components/home/HomeReport";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createServiceClient } from "@/lib/supabase/service";
 import { formatThinkAuthorDisplay, type ThinkPostListItem } from "@/lib/think";
@@ -134,6 +136,22 @@ async function getHomeStoreProducts(): Promise<ProductWithImages[]> {
   }
 }
 
+/** 매거진 해시태그 빈도순 상위 N (히어로 인기 태그 — 매거진 태그 체계와 동일 집합) */
+function topMagazineTags(posts: { hashtags?: string[] | null }[], limit = 8): string[] {
+  const counts = new Map<string, number>();
+  for (const post of posts) {
+    for (const raw of post.hashtags ?? []) {
+      const tag = raw.replace(/^#+/, "").trim();
+      if (!tag) continue;
+      counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    }
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ko"))
+    .slice(0, limit)
+    .map(([tag]) => tag);
+}
+
 export const revalidate = 60;
 
 export default async function Home() {
@@ -149,11 +167,12 @@ export default async function Home() {
     <>
       <main
         id="home-main"
-        className="relative overflow-hidden bg-[#0a0a0a] text-[#f4f1ea] [font-family:var(--font-f-sans),var(--font-geist-sans),sans-serif]"
+        className="relative overflow-clip bg-[#0a0a0a] text-[#f4f1ea] [font-family:var(--font-f-sans),var(--font-geist-sans),sans-serif]"
       >
         <HomeAtmosphere />
         <div className="relative z-[1]">
-          <Hero />
+          <Hero tags={topMagazineTags(magazine)} />
+          <HomeAnchorNav />
           {/* A-01 PC: Magazine→Party→THINK→Selects→Store / A-02 모바일: Party(티켓)를 Magazine 앞으로 */}
           <div className="flex flex-col">
             <div className="order-2 md:order-1">
@@ -174,6 +193,9 @@ export default async function Home() {
             </div>
             <div className="order-5">
               <HomeStore products={products} />
+            </div>
+            <div className="order-6">
+              <HomeReport />
             </div>
           </div>
         </div>

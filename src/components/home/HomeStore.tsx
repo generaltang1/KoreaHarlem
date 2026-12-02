@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ProductWithImages } from "@/lib/products";
-import { getProductImages } from "@/lib/products";
+import { getProductImages, isPurchasable, isSoldOut } from "@/lib/products";
 import { HomeSectionHead } from "@/components/home/HomeSectionHead";
 
 type Props = {
@@ -58,7 +58,11 @@ export function HomeStore({ products }: Props) {
                     {product.title}
                   </p>
                   <p className="mt-1 font-mono text-[12px] text-[#a8a49b]">
-                    {product.price_krw.toLocaleString("ko-KR")} KRW
+                    {product.price_krw > 0
+                      ? `${product.price_krw.toLocaleString("ko-KR")} KRW`
+                      : isSoldOut(product) || !isPurchasable(product)
+                        ? "판매 종료"
+                        : "무료"}
                   </p>
                 </Link>
               );

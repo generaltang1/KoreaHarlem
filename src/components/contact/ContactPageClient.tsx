@@ -6,11 +6,13 @@ import { TipReportModal } from "@/components/tips/TipReportModal";
 import { CommerceAtmosphere } from "@/components/mypage/CommerceAtmosphere";
 import { mp } from "@/lib/mypageTheme";
 import { FAQ_ITEMS, FAQ_TABS } from "@/data/faq";
+import { useAuthFlags } from "@/hooks/useAuthFlags";
 
 export function ContactPageClient() {
   const [tab, setTab] = useState<(typeof FAQ_TABS)[number]>("전체");
   const [openId, setOpenId] = useState<string | null>("ship-1");
   const [tipOpen, setTipOpen] = useState(false);
+  const { isLoggedIn } = useAuthFlags();
 
   const items = useMemo(
     () => (tab === "전체" ? FAQ_ITEMS : FAQ_ITEMS.filter((i) => i.category === tab)),
@@ -33,11 +35,15 @@ export function ContactPageClient() {
               <p className="mt-4 text-xs font-medium text-[#FEE500]">바로가기 →</p>
             </Link>
             <Link
-              href="/guide#exchange"
+              href={isLoggedIn ? "/mypage/orders" : "/order-inquiry"}
               className={`${mp.card} p-5 transition-colors hover:border-[rgba(251,194,1,0.45)]`}
             >
               <p className="font-semibold">교환 · 반품 신청</p>
-              <p className="mt-2 text-xs text-[#a8a49b]">받은 날부터 7일 이내</p>
+              <p className="mt-2 text-xs text-[#a8a49b]">
+                {isLoggedIn
+                  ? "내 주문에서 신청 · 받은 날부터 7일 이내"
+                  : "주문조회로 찾기 · 받은 날부터 7일 이내"}
+              </p>
               <p className="mt-4 text-xs font-medium text-[#FEE500]">바로가기 →</p>
             </Link>
             <button

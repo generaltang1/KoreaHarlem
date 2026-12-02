@@ -122,7 +122,11 @@ export function ProductCard({ product }: ProductCardProps) {
             <div className="flex items-start justify-between gap-2">
               <h3 className="text-sm leading-snug text-[#f4f1ea]">{product.title}</h3>
               <span className="shrink-0 text-sm font-medium text-[#f4f1ea]">
-                {formatKrw(product.price_krw)}
+                {product.price_krw > 0
+                  ? formatKrw(product.price_krw)
+                  : soldOut || !purchasable
+                    ? "판매 종료"
+                    : "무료"}
               </span>
             </div>
             {product.category === "ticket" && (
@@ -150,14 +154,15 @@ export function ProductCard({ product }: ProductCardProps) {
               )}
               {meta.label}
             </p>
-            <button
-              type="button"
-              disabled={!purchasable || soldOut}
-              onClick={handleCartClick}
-              className="shrink-0 rounded-[6px] border border-[rgba(244,241,234,0.2)] px-2.5 py-1.5 text-[10px] text-[#f4f1ea] transition hover:bg-[rgba(244,241,234,0.08)] disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              + 장바구니 담기
-            </button>
+            {purchasable && !soldOut ? (
+              <button
+                type="button"
+                onClick={handleCartClick}
+                className="shrink-0 rounded-[6px] border border-[rgba(244,241,234,0.2)] px-2.5 py-1.5 text-[10px] text-[#f4f1ea] transition hover:bg-[rgba(244,241,234,0.08)]"
+              >
+                + 장바구니 담기
+              </button>
+            ) : null}
           </div>
         </div>
       </article>
